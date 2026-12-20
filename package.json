@@ -1,0 +1,38 @@
+{
+  "name": "hrms-automation",
+  "version": "1.0.0",
+  "description": "HRMS UI automation with Playwright + TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:qa": "cross-env ENV=qa playwright test",
+    "test:staging": "cross-env ENV=staging playwright test",
+    "test:headed": "playwright test --headed",
+    "test:slow": "cross-env SLOWMO=2000 playwright test",
+    "test:ui": "playwright test --ui",
+    "test:login": "playwright test tests/login.spec.ts",
+    "test:flow": "playwright test tests/addEmployee.spec.ts --no-deps",
+    "test:flow:headed": "playwright test tests/addEmployee.spec.ts --headed",
+    "test:leave": "playwright test tests/leaveApproval.spec.ts",
+    "test:leave:headed": "playwright test tests/leaveApproval.spec.ts --headed",
+    "test:leave:slow": "cross-env SLOWMO=1000 playwright test tests/leaveApproval.spec.ts",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.65.0",
+    "@types/node": "^26.6.6",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.15.0",
+    "eslint-plugin-playwright": "^2.12.2",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.72.2"
+  }
+}

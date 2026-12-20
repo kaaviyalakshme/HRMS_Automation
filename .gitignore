@@ -1,0 +1,16 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Saved login sessions
+.auth/
+
+# Environment files (keep the template)
+.env*
+!.env.example
+downloads/
