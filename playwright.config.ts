@@ -12,10 +12,11 @@ const SLOWMO = Number(process.env.SLOWMO) || 0;
 
 export default defineConfig({
   testDir: './tests',
-  fullyParallel: true,
+  // Run one test at a time in a single browser window: the next test starts only when the previous one finishes.
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: SLOWMO ? 1 : process.env.CI ? 2 : undefined,
+  workers: 1,
   timeout: SLOWMO ? 180_000 : 60_000,
   expect: { timeout: 10_000 },
 
@@ -36,18 +37,13 @@ export default defineConfig({
   projects: [
     // Logs in once and saves the session to playwright/.auth/admin.json
     { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    // All tests run in ONE project, one at a time, in the order listed in tests/hrms.spec.ts
+    // (the app's menu order: Login → Employees → Leave → Attendance → Payroll → Compensation).
+    // The leave test logs its three users in through loginAs(), so the saved admin session doesn't affect it.
     {
       name: 'chromium',
-      testIgnore: /leaveApproval\.spec\.ts/, // runs in the 'leave' project below
       use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/admin.json' },
       dependencies: ['setup'],
-    },
-    // Leave workflow: each user logs in via the form inside the test (loginAs),
-    // so no admin login (setup) and no saved session are needed.
-    {
-      name: 'leave',
-      testMatch: /leaveApproval\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'] },
     },
     // Enable later for cross-browser runs:
     // { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

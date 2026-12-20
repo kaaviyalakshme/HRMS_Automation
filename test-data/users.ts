@@ -1,13 +1,21 @@
-// The three people in the leave scenario:
-//   Kishore applies for leave, Priya (manager) approves first, Kiyara (HR) approves second.
-// Everyone uses the password from .env.qa (LEAVE_USERS_PASSWORD).
-const password = process.env.LEAVE_USERS_PASSWORD || '';
+// Passwords come from .env.qa, never from the code.
+
+/** The valid admin login used by every test except the leave approval test. */
+export const ADMIN = {
+  email: process.env.ADMIN_USERNAME || '',
+  password: process.env.ADMIN_PASSWORD || '',
+};
+
+// The three logins used ONLY by the leave approval flow (tests/leave/leaveApproval.ts):
+//   the employee requests leave, the manager approves first, HR approves second.
+// They all use LEAVE_USERS_PASSWORD from .env.qa.
+const leavePassword = process.env.LEAVE_USERS_PASSWORD || '';
 
 export const USERS = {
-  kishore: { email: 'kishore@gmail.com', password: password, name: 'Kishore K' }, // name as approvers see it
-  priya: { email: 'priya123@gmail.com', password: password },
-  kiyara: { email: 'kiyara@gmail.com', password: password },
+  employee: { email: 'kishore@gmail.com', password: leavePassword, name: 'Kishore K' }, // name as approvers see it
+  manager: { email: 'priya123@gmail.com', password: leavePassword, name: 'Priya' },
+  hr: { email: 'kiyara@gmail.com', password: leavePassword, name: 'Kiyara' },
 };
 
 // The names you can pass to loginAs(). Add a name here when you add a person above.
-export type UserName = 'kishore' | 'priya' | 'kiyara';
+export type UserName = keyof typeof USERS;
