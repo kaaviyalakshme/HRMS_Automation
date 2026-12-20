@@ -7,6 +7,8 @@ import { DesignationsPage } from '@pages/employees/designation/DesignationsPage'
 import { DepartmentsPage } from '@pages/employees/department/DepartmentsPage';
 import { EmployeesPage } from '@pages/employees/employee/EmployeesPage';
 import { EmployeeDetailsPage } from '@pages/employees/employee/EmployeeDetailsPage';
+import { HolidayCalendarsPage } from '@pages/holidays/HolidayCalendarsPage';
+import { HolidayCalendarDetailsPage } from '@pages/holidays/HolidayCalendarDetailsPage';
 import { SalaryComponentsPage } from '@pages/compensation/SalaryComponentsPage';
 import { CtcTemplatesPage } from '@pages/compensation/CtcTemplatesPage';
 import { ShiftsPage } from '@pages/attendance/ShiftsPage';
@@ -25,6 +27,8 @@ type PageObjects = {
   departmentsPage: DepartmentsPage;
   employeesPage: EmployeesPage;
   employeeDetailsPage: EmployeeDetailsPage;
+  holidayCalendarsPage: HolidayCalendarsPage;
+  holidayCalendarDetailsPage: HolidayCalendarDetailsPage;
   salaryComponentsPage: SalaryComponentsPage;
   ctcTemplatesPage: CtcTemplatesPage;
   shiftsPage: ShiftsPage;
@@ -48,6 +52,8 @@ export const test = base.extend<MyFixtures>({
   departmentsPage: async ({ page }, use) => use(new DepartmentsPage(page)),
   employeesPage: async ({ page }, use) => use(new EmployeesPage(page)),
   employeeDetailsPage: async ({ page }, use) => use(new EmployeeDetailsPage(page)),
+  holidayCalendarsPage: async ({ page }, use) => use(new HolidayCalendarsPage(page)),
+  holidayCalendarDetailsPage: async ({ page }, use) => use(new HolidayCalendarDetailsPage(page)),
   salaryComponentsPage: async ({ page }, use) => use(new SalaryComponentsPage(page)),
   ctcTemplatesPage: async ({ page }, use) => use(new CtcTemplatesPage(page)),
   shiftsPage: async ({ page }, use) => use(new ShiftsPage(page)),

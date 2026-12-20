@@ -1,10 +1,29 @@
 import { BasePage } from '../BasePage';
-import { SalaryComponentData } from '@app-types/compensation';
+
+export type SalaryComponentOption =
+  | 'Taxable'
+  | 'Part of CTC'
+  | 'Part of Gross'
+  | 'Pro-rata (LOP)'
+  | 'EPF Applicable'
+  | 'ESI Applicable'
+  | 'PT Applicable'
+  | 'Is Statutory';
+
+export type SalaryComponentData = {
+  name: string;
+  code: string;
+  /** Start of the Component Type option, e.g. "De" for Deduction. */
+  componentType: string;
+  sortOrder: string;
+  /** true = ticked, false = unticked. Applied in this order. */
+  options: Partial<Record<SalaryComponentOption, boolean>>;
+};
 
 /** Compensation → Salary Components */
 export class SalaryComponentsPage extends BasePage {
   async openFromMenu() {
-    await this.menu.open('Compensation', 'Salary Components');
+    await this.openMenu('Compensation', 'Salary Components');
     await this.expectHeading('Salary Components');
   }
 

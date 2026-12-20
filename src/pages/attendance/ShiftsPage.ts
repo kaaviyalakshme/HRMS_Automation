@@ -1,11 +1,32 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../BasePage';
-import { ShiftAssignmentData, ShiftData } from '@app-types/attendance';
+
+export type ShiftData = {
+  name: string;
+  code: string;
+  /** HH:MM */
+  startTime: string;
+  /** HH:MM */
+  endTime: string;
+  breakMinutes: string;
+  graceMinutes: string;
+  description: string;
+};
+
+export type ShiftAssignmentData = {
+  shiftName: string;
+  /** YYYY-MM-DD */
+  fromDate: string;
+  /** Text typed into "Search employees...". */
+  search: string;
+  /** Picks the employee by ID, e.g. "EMP-0002" (names can repeat). */
+  employeeId: string;
+};
 
 /** Attendance → Shifts */
 export class ShiftsPage extends BasePage {
   async openFromMenu() {
-    await this.menu.open('Attendance', 'Shifts');
+    await this.openMenu('Attendance', 'Shifts');
     await expect(this.page).toHaveURL(/\/attendance\/shifts/);
   }
 
@@ -29,7 +50,7 @@ export class ShiftsPage extends BasePage {
 
   /**
    * From Shift Details: assign one employee, picked by employee ID (names can repeat).
-   * Returns false if the employee was already on this shift (e.g. from an earlier run) — nothing to do then.
+   * If the employee is already on this shift (e.g. from an earlier run), it just closes the dialog.
    */
   async assignEmployee(assignment: ShiftAssignmentData) {
     const dialog = this.page.getByRole('dialog', { name: /Assign Employees/ });
@@ -42,7 +63,7 @@ export class ShiftsPage extends BasePage {
     if (await dialog.getByText('Already assigned').isVisible()) {
       await dialog.getByRole('button', { name: 'Cancel' }).click();
       await expect(dialog).toBeHidden();
-      return false;
+      return;
     }
     await employee.check();
 
@@ -51,6 +72,5 @@ export class ShiftsPage extends BasePage {
 
     // The dialog closes once the assignment is saved.
     await expect(dialog).toBeHidden();
-    return true;
   }
 }

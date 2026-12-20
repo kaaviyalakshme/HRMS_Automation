@@ -1,5 +1,5 @@
 import { test } from '@fixtures/test';
-import { EMPTY_FIELDS_MESSAGE, INVALID_LOGINS } from '@data/login';
+import { EMPTY_FIELDS_MESSAGE, INVALID_LOGINS } from '@data/users';
 
 // Negative login cases: each one must stay on /login and show an error.
 export function invalidLoginTests() {

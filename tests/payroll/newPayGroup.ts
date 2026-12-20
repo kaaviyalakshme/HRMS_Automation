@@ -2,7 +2,7 @@ import { test } from '@fixtures/test';
 import { payGroup, payGroupEmployee } from '@data/payroll';
 
 export function newPayGroupTests() {
-  test('TC_015 Create pay group and assign employee', async ({ dashboardPage, payGroupsPage }) => {
+  test('TC_017 Create pay group and assign employee', async ({ dashboardPage, payGroupsPage }) => {
     await dashboardPage.open();
     await payGroupsPage.openFromMenu();
     await payGroupsPage.create(payGroup);

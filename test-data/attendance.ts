@@ -1,4 +1,4 @@
-import { ShiftAssignmentData, ShiftData } from '@app-types/attendance';
+import { ShiftAssignmentData, ShiftData } from '@pages/attendance/ShiftsPage';
 
 export const shift: ShiftData = {
   name: 'Day Shift',

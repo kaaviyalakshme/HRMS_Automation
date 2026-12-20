@@ -2,7 +2,7 @@ import { test } from '@fixtures/test';
 import { ctcAssignment } from '@data/compensation';
 
 export function assignCtcTests() {
-  test('TC_021 Assign CTC to employee', async ({
+  test('TC_023 Assign CTC to employee', async ({
     dashboardPage,
     employeesPage,
     employeeDetailsPage,

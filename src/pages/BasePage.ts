@@ -1,17 +1,14 @@
 import { Locator, Page, expect } from '@playwright/test';
-import { SideMenu } from '@components/SideMenu';
+
+/** The left-menu sections that open a sub-menu, and the entry that expands each one. */
+type MenuSection = 'Employees' | 'Compensation' | 'Payroll' | 'Attendance';
 
 /**
  * Parent of every page object. Holds the helpers that all HRMS screens share,
  * so each page class only describes its own screen.
  */
 export abstract class BasePage {
-  /** The left-hand navigation menu. */
-  protected readonly menu: SideMenu;
-
-  constructor(protected readonly page: Page) {
-    this.menu = new SideMenu(page);
-  }
+  constructor(protected readonly page: Page) {}
 
   /** A page heading, e.g. <h1>Locations</h1>. */
   heading(name: string, level = 1): Locator {
@@ -31,6 +28,36 @@ export abstract class BasePage {
         await button.click();
       },
     );
+  }
+
+  /** Left menu: opens a page inside a section, e.g. openMenu('Employees', 'Locations'). Expands the section only if needed. */
+  protected async openMenu(section: MenuSection, linkName: string) {
+    const link = this.page.getByRole('link', { name: linkName, exact: true });
+    // A link inside a collapsed section still counts as "visible", so do a trial click instead.
+    const clickable = await link.click({ trial: true, timeout: 2000 }).then(
+      () => true,
+      () => false,
+    );
+    if (!clickable) {
+      const sections = {
+        Employees: this.page.locator('a[href="/employees"]', { hasText: /^Employees$/ }),
+        Compensation: this.page.locator('a[href="/payroll/payslips"]', {
+          hasText: /^Compensation$/,
+        }),
+        Payroll: this.page.locator('a[href="/payroll/runs"]', { hasText: /^Payroll$/ }),
+        Attendance: this.page.getByRole('link', {
+          name: 'Attendance Expand Attendance',
+          exact: true,
+        }),
+      };
+      await sections[section].click();
+    }
+    await link.click();
+  }
+
+  /** Left menu: opens a page that has no sub-menu, e.g. openMenuLink('Holidays'). */
+  protected async openMenuLink(linkName: string) {
+    await this.page.getByRole('link', { name: linkName, exact: true }).click();
   }
 
   /** <input id="..."> — the HRMS form fields use ids such as "location-name-*". */

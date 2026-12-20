@@ -1,4 +1,7 @@
-import { DepartmentData, DesignationData, EmployeeData, LocationData } from '@app-types/employees';
+import { DepartmentData } from '@pages/employees/department/DepartmentsPage';
+import { DesignationData } from '@pages/employees/designation/DesignationsPage';
+import { EmployeeData } from '@pages/employees/employee/EmployeesPage';
+import { LocationData } from '@pages/employees/location/LocationsPage';
 import { randomNumber, uniqueSuffix } from '@utils/helpers';
 
 /**
@@ -36,7 +39,6 @@ function buildEmployeeSetup(id: string) {
     name: `IT ${id}`,
     code: `IT-${id}`,
     location: location.name, // the location created in TC_005
-    pickLocationBy: 'contains',
     description: 'Developing software',
   };
 

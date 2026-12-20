@@ -1,4 +1,6 @@
-import { CtcAssignmentData, CtcTemplateData, SalaryComponentData } from '@app-types/compensation';
+import { CtcAssignmentData } from '@pages/employees/employee/EmployeeDetailsPage';
+import { CtcTemplateData } from '@pages/compensation/CtcTemplatesPage';
+import { SalaryComponentData } from '@pages/compensation/SalaryComponentsPage';
 
 export const salaryComponent: SalaryComponentData = {
   name: 'House Rent',

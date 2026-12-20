@@ -1,6 +1,16 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../../BasePage';
-import { CtcAssignmentData } from '@app-types/compensation';
+
+export type CtcAssignmentData = {
+  employeeName: string;
+  annualCtc: string;
+  /** Typed into the template dropdown. */
+  template: string;
+  /** YYYY-MM-DD */
+  effectiveFrom: string;
+  /** Start of the reason option, typed into the dropdown. */
+  reason: string;
+};
 
 export type EmployeeTab = 'Salary' | 'Payslips';
 

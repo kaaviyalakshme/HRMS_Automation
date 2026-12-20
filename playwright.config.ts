@@ -38,15 +38,12 @@ export default defineConfig({
     // Logs in once and saves the session to playwright/.auth/admin.json
     { name: 'setup', testMatch: /.*\.setup\.ts/ },
     // All tests run in ONE project, one at a time, in the order listed in tests/hrms.spec.ts
-    // (the app's menu order: Login → Employees → Leave → Attendance → Payroll → Compensation).
+    // (the app's menu order: Login → Employees → Holidays → Leave → Attendance → Payroll → Compensation).
     // The leave test logs its three users in through loginAs(), so the saved admin session doesn't affect it.
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/admin.json' },
       dependencies: ['setup'],
     },
-    // Enable later for cross-browser runs:
-    // { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    // { name: 'webkit',  use: { ...devices['Desktop Safari'] } },
   ],
 });

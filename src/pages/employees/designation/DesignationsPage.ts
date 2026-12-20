@@ -1,13 +1,20 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../../BasePage';
-import { DesignationData } from '@app-types/employees';
+
+export type DesignationData = {
+  name: string;
+  code: string;
+  grade: string;
+  level: string;
+  description: string;
+};
 
 /** Employees → Designations */
 export class DesignationsPage extends BasePage {
   readonly createButton = this.page.getByRole('button', { name: 'Create Designation' });
 
   async openFromMenu() {
-    await this.menu.open('Employees', 'Designations');
+    await this.openMenu('Employees', 'Designations');
     await this.expectHeading('Designations');
   }
 

@@ -4,7 +4,7 @@ import { test, expect } from '@fixtures/test';
 import { DOWNLOADS_DIR, RELEASE_RUN_ID } from '@data/payroll';
 
 export function releasePayslipsTests() {
-  test(`TC_018 Release payslips for ${RELEASE_RUN_ID}`, async ({
+  test(`TC_020 Release payslips for ${RELEASE_RUN_ID}`, async ({
     payrollRunsPage,
     payrollRunDetailsPage: run,
     employeesPage,

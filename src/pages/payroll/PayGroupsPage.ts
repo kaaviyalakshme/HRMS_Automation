@@ -1,13 +1,22 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../BasePage';
-import { PayGroupData } from '@app-types/payroll';
+
+export type PayGroupData = {
+  name: string;
+  /** Start of the Frequency option, e.g. "Mon" for Monthly. */
+  frequency: string;
+  cutoffDay: string;
+  payDay: string;
+  description: string;
+  isDefault: boolean;
+};
 
 /** Payroll → Pay Groups */
 export class PayGroupsPage extends BasePage {
   readonly createDialog = this.page.getByRole('dialog', { name: 'Create Pay Group' });
 
   async openFromMenu() {
-    await this.menu.open('Payroll', 'Pay Groups');
+    await this.openMenu('Payroll', 'Pay Groups');
     await this.expectHeading('Pay Groups');
   }
 

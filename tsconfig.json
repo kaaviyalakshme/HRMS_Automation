@@ -9,9 +9,7 @@
     "noEmit": true,
     "paths": {
       "@pages/*": ["./src/pages/*"],
-      "@components/*": ["./src/components/*"],
       "@fixtures/*": ["./src/fixtures/*"],
-      "@app-types/*": ["./src/types/*"],
       "@utils/*": ["./src/utils/*"],
       "@data/*": ["./test-data/*"]
     }

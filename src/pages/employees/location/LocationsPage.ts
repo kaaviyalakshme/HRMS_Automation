@@ -1,13 +1,30 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../../BasePage';
-import { LocationData } from '@app-types/employees';
+
+export type LocationData = {
+  name: string;
+  code: string;
+  addressLine1: string;
+  city: string;
+  /** Typed into the State dropdown, e.g. "Tamilnadu". */
+  state: string;
+  pincode: string;
+  country: string;
+  /** Start of the Location Type option, e.g. "Re" for Regional. */
+  locationType: string;
+  timezone: string;
+  geoFenceRadius: string;
+  shiftStart: string;
+  shiftEnd: string;
+  isHeadquarters: boolean;
+};
 
 /** Employees → Locations */
 export class LocationsPage extends BasePage {
   readonly createButton = this.page.getByRole('button', { name: 'Create Location' });
 
   async openFromMenu() {
-    await this.menu.open('Employees', 'Locations');
+    await this.openMenu('Employees', 'Locations');
     await this.expectHeading('Locations');
   }
 

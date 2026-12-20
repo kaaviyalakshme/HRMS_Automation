@@ -1,6 +1,13 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../BasePage';
-import { PayrollRunData } from '@app-types/payroll';
+
+export type PayrollRunData = {
+  month: string;
+  year: string;
+  runType: string;
+  attendanceSource: string;
+  payGroup: string;
+};
 
 /** Payroll → Runs (the list of payroll runs) */
 export class PayrollRunsPage extends BasePage {
@@ -11,7 +18,7 @@ export class PayrollRunsPage extends BasePage {
   }
 
   async openFromMenu() {
-    await this.menu.open('Payroll', 'Runs');
+    await this.openMenu('Payroll', 'Runs');
     await this.expectHeading('Payroll Runs');
   }
 
@@ -59,7 +66,7 @@ export class PayrollRunsPage extends BasePage {
       .first();
     await expect(
       draftRow,
-      'No regular Draft payroll run found - run TC_016 (Create new payroll run) first',
+      'No regular Draft payroll run found - run TC_018 (Create new payroll run) first',
     ).toBeVisible();
     const runId = (await draftRow.locator('td').first().innerText()).trim();
     await draftRow.locator('td').first().click();

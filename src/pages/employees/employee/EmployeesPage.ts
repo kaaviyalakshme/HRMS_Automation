@@ -1,6 +1,20 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../../BasePage';
-import { EmployeeData } from '@app-types/employees';
+
+export type EmployeeData = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
+  /** Start of the Gender option, e.g. "Ma" for Male. */
+  gender: string;
+  /** YYYY-MM-DD */
+  dateOfJoining: string;
+  department: string;
+  designation: string;
+};
 
 /** Employees → All Employees (the employee list) */
 export class EmployeesPage extends BasePage {
@@ -8,7 +22,7 @@ export class EmployeesPage extends BasePage {
   readonly searchBox = this.page.getByPlaceholder('Search by name, email, or code...');
 
   async openFromMenu() {
-    await this.menu.open('Employees', 'All Employees');
+    await this.openMenu('Employees', 'All Employees');
     await this.expectHeading('Employees');
   }
 

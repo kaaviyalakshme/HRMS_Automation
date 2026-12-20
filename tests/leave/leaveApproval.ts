@@ -26,18 +26,12 @@ export function leaveApprovalTests() {
     const reason = `${LEAVE_REASON_PREFIX} ${uniqueSuffix()}`;
     const employeeName = USERS.employee.name;
 
-    test('TC_009 Employee requests leave', async ({ loginAs }) => {
+    test('TC_011 Employee requests leave', async ({ loginAs }) => {
       const employee = new MyLeavesPage(await loginAs('employee'));
 
       // Clean up: cancel "Auto leave" requests left pending by earlier runs, so they don't use up the balance.
       await employee.open();
-      const cleaned = await employee.cancelPendingLeaves(LEAVE_REASON_PREFIX);
-      if (cleaned > 0) {
-        test.info().annotations.push({
-          type: 'cleanup',
-          description: `Cancelled ${cleaned} old pending test leave(s)`,
-        });
-      }
+      await employee.cancelPendingLeaves(LEAVE_REASON_PREFIX);
 
       // Pick a weekday before 31 December that the employee has no leave on yet.
       const bookedDays = await employee.openAndGetBookedDates();
@@ -52,7 +46,7 @@ export function leaveApprovalTests() {
       await expect(employee.row(reason)).toContainText('Step 1/2');
     });
 
-    test('TC_010 Manager approves the leave request', async ({ loginAs }) => {
+    test('TC_012 Manager approves the leave request', async ({ loginAs }) => {
       const manager = new LeaveRequestsPage(await loginAs('manager'));
 
       await manager.open();
@@ -61,7 +55,7 @@ export function leaveApprovalTests() {
       await expect(manager.row(reason)).toContainText('Step 2/2');
     });
 
-    test('TC_011 HR approves the leave request', async ({ loginAs }) => {
+    test('TC_013 HR approves the leave request', async ({ loginAs }) => {
       const hr = new LeaveRequestsPage(await loginAs('hr'));
 
       await hr.open();
@@ -69,7 +63,7 @@ export function leaveApprovalTests() {
       await hr.approve(reason);
     });
 
-    test('TC_012 Employee sees the leave as Approved', async ({ loginAs }) => {
+    test('TC_014 Employee sees the leave as Approved', async ({ loginAs }) => {
       const employee = new MyLeavesPage(await loginAs('employee'));
 
       await employee.open();

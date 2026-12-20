@@ -1,17 +1,16 @@
 import { test } from '@fixtures/test';
 
 export function processPayrollRunTests() {
-  test('TC_017 Process the latest Draft payroll run', async ({
+  test('TC_019 Process the latest Draft payroll run', async ({
     payrollRunsPage,
     payrollRunDetailsPage: run,
   }) => {
     test.setTimeout(240_000);
     await run.skipTourWhenShown();
 
-    // 1. Open the newest regular Draft run (created by TC_016)
+    // 1. Open the newest regular Draft run (created by TC_018)
     await payrollRunsPage.open();
     const runId = await payrollRunsPage.openLatestRegularDraft();
-    test.info().annotations.push({ type: 'run', description: runId });
     await run.expectOpened(runId);
     await run.expectStatus('Draft');
 

@@ -1,10 +1,26 @@
 import { BasePage } from '../BasePage';
-import { CtcTemplateData } from '@app-types/compensation';
+
+export type CtcTemplateComponent = {
+  /** Option label, e.g. "Travel Allowance (TA) — earning". */
+  component: string;
+  /** Option label, e.g. "% of Basic". */
+  calculation: string;
+  percent: string;
+};
+
+export type CtcTemplateData = {
+  name: string;
+  description: string;
+  minCtc: string;
+  maxCtc: string;
+  isDefault: boolean;
+  components: CtcTemplateComponent[];
+};
 
 /** Compensation → CTC Templates */
 export class CtcTemplatesPage extends BasePage {
   async openFromMenu() {
-    await this.menu.open('Compensation', 'CTC Templates');
+    await this.openMenu('Compensation', 'CTC Templates');
     await this.expectHeading('CTC Templates');
   }
 

@@ -5,16 +5,6 @@ export const uniqueSuffix = () =>
 export const randomNumber = (min: number, max: number) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 
-/** Formats a date as YYYY-MM-DD. */
-export const formatDate = (date: Date = new Date()) => date.toISOString().slice(0, 10);
-
-/** Returns a date offset by the given number of days from today. */
-export const daysFromToday = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d;
-};
-
 // Pick a random weekday between today and 31 December, skipping the days in "daysToSkip".
 // The answer is written as YYYY-MM-DD, e.g. '2026-12-15'.
 export function weekdayBeforeYearEnd(daysToSkip: string[] = []) {
