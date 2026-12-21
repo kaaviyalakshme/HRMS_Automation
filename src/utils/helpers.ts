@@ -2,6 +2,12 @@
 export const uniqueSuffix = () =>
   `${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`;
 
+/** Random lowercase letters, e.g. randomLetters(5) → "kqzta" (for names that may not contain numbers). */
+export const randomLetters = (count: number) =>
+  Array.from({ length: count }, () =>
+    String.fromCharCode(97 + Math.floor(Math.random() * 26)),
+  ).join('');
+
 export const randomNumber = (min: number, max: number) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 

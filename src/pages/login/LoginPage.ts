@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { BasePage } from '../BasePage';
-import { ADMIN } from '@data/users';
+import { ADMIN } from '@data/login/login';
 
 /** /login */
 export class LoginPage extends BasePage {

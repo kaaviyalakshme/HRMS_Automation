@@ -1,0 +1,15 @@
+// Passwords come from .env.qa, never from the code.
+
+// The three logins used ONLY by the leave approval flow (tests/leave/leave-approval.spec.ts):
+//   the employee requests leave, the manager approves first, HR approves second.
+// They all use LEAVE_USERS_PASSWORD from .env.qa.
+const leavePassword = process.env.LEAVE_USERS_PASSWORD || '';
+
+export const USERS = {
+  employee: { email: 'kishore@gmail.com', password: leavePassword, name: 'Kishore K' }, // name as approvers see it
+  manager: { email: 'priya123@gmail.com', password: leavePassword, name: 'Priya' },
+  hr: { email: 'kiyara@gmail.com', password: leavePassword, name: 'Kiyara' },
+};
+
+// The names you can pass to loginAs(). Add a name here when you add a person above.
+export type UserName = keyof typeof USERS;

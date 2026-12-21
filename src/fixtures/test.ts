@@ -1,7 +1,7 @@
 import { test as base, expect, Page } from '@playwright/test';
-import { USERS, UserName } from '@data/users';
+import { USERS, UserName } from '@data/leave/leave';
 import { LoginPage } from '@pages/login/LoginPage';
-import { DashboardPage } from '@pages/DashboardPage';
+import { DashboardPage } from '@pages/dashboard/DashboardPage';
 import { LocationsPage } from '@pages/employees/location/LocationsPage';
 import { DesignationsPage } from '@pages/employees/designation/DesignationsPage';
 import { DepartmentsPage } from '@pages/employees/department/DepartmentsPage';
@@ -9,6 +9,11 @@ import { EmployeesPage } from '@pages/employees/employee/EmployeesPage';
 import { EmployeeDetailsPage } from '@pages/employees/employee/EmployeeDetailsPage';
 import { HolidayCalendarsPage } from '@pages/holidays/HolidayCalendarsPage';
 import { HolidayCalendarDetailsPage } from '@pages/holidays/HolidayCalendarDetailsPage';
+import { OnboardingDashboardPage } from '@pages/onboarding/OnboardingDashboardPage';
+import { OnboardingTemplatesPage } from '@pages/onboarding/OnboardingTemplatesPage';
+import { OffboardingDashboardPage } from '@pages/offboarding/OffboardingDashboardPage';
+import { OffboardingTemplatesPage } from '@pages/offboarding/OffboardingTemplatesPage';
+import { AssetsPage } from '@pages/assets/AssetsPage';
 import { SalaryComponentsPage } from '@pages/compensation/SalaryComponentsPage';
 import { CtcTemplatesPage } from '@pages/compensation/CtcTemplatesPage';
 import { ShiftsPage } from '@pages/attendance/ShiftsPage';
@@ -29,6 +34,11 @@ type PageObjects = {
   employeeDetailsPage: EmployeeDetailsPage;
   holidayCalendarsPage: HolidayCalendarsPage;
   holidayCalendarDetailsPage: HolidayCalendarDetailsPage;
+  onboardingDashboardPage: OnboardingDashboardPage;
+  onboardingTemplatesPage: OnboardingTemplatesPage;
+  offboardingDashboardPage: OffboardingDashboardPage;
+  offboardingTemplatesPage: OffboardingTemplatesPage;
+  assetsPage: AssetsPage;
   salaryComponentsPage: SalaryComponentsPage;
   ctcTemplatesPage: CtcTemplatesPage;
   shiftsPage: ShiftsPage;
@@ -54,6 +64,11 @@ export const test = base.extend<MyFixtures>({
   employeeDetailsPage: async ({ page }, use) => use(new EmployeeDetailsPage(page)),
   holidayCalendarsPage: async ({ page }, use) => use(new HolidayCalendarsPage(page)),
   holidayCalendarDetailsPage: async ({ page }, use) => use(new HolidayCalendarDetailsPage(page)),
+  onboardingDashboardPage: async ({ page }, use) => use(new OnboardingDashboardPage(page)),
+  onboardingTemplatesPage: async ({ page }, use) => use(new OnboardingTemplatesPage(page)),
+  offboardingDashboardPage: async ({ page }, use) => use(new OffboardingDashboardPage(page)),
+  offboardingTemplatesPage: async ({ page }, use) => use(new OffboardingTemplatesPage(page)),
+  assetsPage: async ({ page }, use) => use(new AssetsPage(page)),
   salaryComponentsPage: async ({ page }, use) => use(new SalaryComponentsPage(page)),
   ctcTemplatesPage: async ({ page }, use) => use(new CtcTemplatesPage(page)),
   shiftsPage: async ({ page }, use) => use(new ShiftsPage(page)),

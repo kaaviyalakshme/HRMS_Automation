@@ -66,7 +66,7 @@ export class PayrollRunsPage extends BasePage {
       .first();
     await expect(
       draftRow,
-      'No regular Draft payroll run found - run TC_018 (Create new payroll run) first',
+      'No regular Draft payroll run found - run TC_023 (Create payroll run) first',
     ).toBeVisible();
     const runId = (await draftRow.locator('td').first().innerText()).trim();
     await draftRow.locator('td').first().click();
