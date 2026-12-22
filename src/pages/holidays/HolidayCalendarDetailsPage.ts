@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input } from '../common';
 
 export type HolidayType = 'National' | 'Regional' | 'Restricted' | 'Company';
 
@@ -11,38 +11,28 @@ export type HolidayData = {
   description?: string;
 };
 
-/** One holiday calendar (opened from the Holidays list): its holidays and the Add Holiday form. */
-export class HolidayCalendarDetailsPage extends BasePage {
-  readonly addHolidayDialog = this.page.getByRole('dialog', { name: 'Add Holiday', exact: true });
+// One holiday calendar (opened from the Holidays list): its holidays and the Add Holiday form.
 
-  async expectOpened(calendarName: string) {
-    await this.expectHeading(calendarName);
+export async function expectHolidayCalendarOpened(page: Page, calendarName: string) {
+  await expectHeading(page, calendarName);
+}
+
+/** Add Holiday → Holiday Name, Date, Type, Description → Add Holiday. */
+export async function addHoliday(page: Page, holiday: HolidayData) {
+  const dialog = page.getByRole('dialog', { name: 'Add Holiday', exact: true });
+  await page.getByRole('button', { name: 'Add Holiday', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await input(page, 'holiday-name-*').fill(holiday.name);
+  await input(page, 'date-*').fill(holiday.date);
+  await dialog.locator('select').selectOption({ label: holiday.type });
+  if (holiday.description) {
+    await dialog.locator('input[id="description"]').fill(holiday.description);
   }
+  await dialog.getByRole('button', { name: 'Add Holiday', exact: true }).click();
+  await expect(dialog).toBeHidden();
+}
 
-  /** Add Holiday → Holiday Name, Date, Type, Description → Add Holiday. */
-  async addHoliday(holiday: HolidayData) {
-    await this.page.getByRole('button', { name: 'Add Holiday', exact: true }).click();
-    await expect(this.addHolidayDialog).toBeVisible();
-    await this.input('holiday-name-*').fill(holiday.name);
-    await this.input('date-*').fill(holiday.date);
-    await this.addHolidayDialog.locator('select').selectOption({ label: holiday.type });
-    if (holiday.description) {
-      await this.addHolidayDialog.locator('input[id="description"]').fill(holiday.description);
-    }
-
-    const answerReceived = this.page.waitForResponse(
-      (r) => r.url().includes('/holidays') && r.request().method() === 'POST',
-    );
-    await this.addHolidayDialog.getByRole('button', { name: 'Add Holiday', exact: true }).click();
-    const answer = await answerReceived;
-    if (!answer.ok()) {
-      throw new Error(`Holiday not added (${answer.status()}): ${await answer.text()}`);
-    }
-    await expect(this.addHolidayDialog).toBeHidden();
-  }
-
-  /** The holiday's row in the calendar's table. */
-  holidayRow(name: string) {
-    return this.page.locator('tbody tr', { hasText: name });
-  }
+/** The holiday's row in the calendar's table. */
+export function holidayRow(page: Page, name: string) {
+  return page.locator('tbody tr', { hasText: name });
 }

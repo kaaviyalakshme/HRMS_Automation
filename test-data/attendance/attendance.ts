@@ -1,4 +1,5 @@
 import { ShiftAssignmentData, ShiftData } from '@pages/attendance/ShiftsPage';
+import { RegularizationData } from '@pages/attendance/RegularizationsPage';
 
 export const shift: ShiftData = {
   name: 'Day Shift',
@@ -16,4 +17,12 @@ export const shiftAssignment: ShiftAssignmentData = {
   fromDate: '2026-12-08',
   search: 'emp-0002',
   employeeId: 'EMP-0002',
+};
+
+/** Attendance regularized in TC_028 (for yesterday, the app's default date). */
+export const regularization: RegularizationData = {
+  employee: 'Kishore K',
+  punchIn: '09:00',
+  punchOut: '18:00',
+  reason: 'Forgot to punch out',
 };

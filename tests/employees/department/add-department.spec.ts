@@ -1,12 +1,18 @@
 import { test } from '@fixtures/test';
+import { openDashboard } from '@pages/dashboard/DashboardPage';
+import {
+  openDepartmentsPage,
+  addDepartment,
+  expectDepartmentSaved,
+} from '@pages/employees/department/DepartmentsPage';
 import { employeeSetup } from '@data/employees/employees';
 
 export function addDepartmentTests() {
   // Links the department to the location created in TC_005.
-  test('TC_007 Add department', async ({ dashboardPage, departmentsPage }) => {
-    await dashboardPage.open();
-    await departmentsPage.openFromMenu();
-    await departmentsPage.add(employeeSetup.department);
-    await departmentsPage.expectSaved();
+  test('TC_007 Add department', async ({ page }) => {
+    await openDashboard(page);
+    await openDepartmentsPage(page);
+    await addDepartment(page, employeeSetup.department);
+    await expectDepartmentSaved(page);
   });
 }

@@ -1,8 +1,18 @@
 import { test, expect } from '@fixtures/test';
-import { MyLeavesPage } from '@pages/leave/MyLeavesPage';
-import { LeaveRequestsPage } from '@pages/leave/LeaveRequestsPage';
+import {
+  openMyLeavesPage,
+  cancelPendingLeaves,
+  applyLeave,
+  myLeaveRow,
+} from '@pages/leave/MyLeavesPage';
+import {
+  openLeaveRequestsPage,
+  showPendingFor,
+  approveLeave,
+  leaveRequestRow,
+} from '@pages/leave/LeaveRequestsPage';
 import { USERS } from '@data/leave/leave';
-import { uniqueSuffix, weekdayBeforeYearEnd } from '@utils/helpers';
+import { uniqueSuffix } from '@utils/helpers';
 
 // Leave approval flow, one test per person:
 //   Employee requests leave → Manager approves (step 1/2) → HR approves (step 2/2) → Employee sees "Approved".
@@ -12,6 +22,7 @@ import { uniqueSuffix, weekdayBeforeYearEnd } from '@utils/helpers';
 //   - The employee's reporting manager is the manager below
 //   - The HR user can approve leave as HR
 //   - The employee has Sick Leave balance, and Sick Leave needs 2 approvals (manager, then HR)
+
 // Every leave this test creates starts with this text, so old ones can be found and cleaned up.
 const LEAVE_REASON_PREFIX = 'Auto leave';
 
@@ -23,51 +34,50 @@ export function leaveApprovalTests() {
     });
 
     // A unique reason, so the manager and HR find exactly this leave.
-    const reason = `${LEAVE_REASON_PREFIX} ${uniqueSuffix()}`;
+    const reason = LEAVE_REASON_PREFIX + ' ' + uniqueSuffix();
     const employeeName = USERS.employee.name;
 
-    test('TC_016 Employee requests leave', async ({ loginAs }) => {
-      const employee = new MyLeavesPage(await loginAs('employee'));
+    test('TC_022 Employee requests leave', async ({ loginAs }) => {
+      const employeeWindow = await loginAs('employee');
 
       // Clean up: cancel "Auto leave" requests left pending by earlier runs, so they don't use up the balance.
-      await employee.open();
-      await employee.cancelPendingLeaves(LEAVE_REASON_PREFIX);
+      await openMyLeavesPage(employeeWindow);
+      await cancelPendingLeaves(employeeWindow, LEAVE_REASON_PREFIX);
 
-      // Pick a weekday before 31 December that the employee has no leave on yet.
-      const bookedDays = await employee.openAndGetBookedDates();
-      const leaveDate = weekdayBeforeYearEnd(bookedDays);
+      // The leave date (YYYY-MM-DD). Must be a weekday, not a holiday, and not already on leave.
+      const leaveDate = '2027-01-05';
 
-      await employee.applyLeave({
-        leaveType: 'Sick Leave',
+      await applyLeave(employeeWindow, {
+        leaveType: 'Casual Leave',
         fromDate: leaveDate,
         toDate: leaveDate,
-        reason,
+        reason: reason,
       });
-      await expect(employee.row(reason)).toContainText('Step 1/2');
+      await expect(myLeaveRow(employeeWindow, reason)).toContainText('Step 1/2');
     });
 
-    test('TC_017 Manager approves the leave request', async ({ loginAs }) => {
-      const manager = new LeaveRequestsPage(await loginAs('manager'));
+    test('TC_023 Manager approves the leave request', async ({ loginAs }) => {
+      const managerWindow = await loginAs('manager');
 
-      await manager.open();
-      await manager.showPendingFor(employeeName);
-      await manager.approve(reason);
-      await expect(manager.row(reason)).toContainText('Step 2/2');
+      await openLeaveRequestsPage(managerWindow);
+      await showPendingFor(managerWindow, employeeName);
+      await approveLeave(managerWindow, reason);
+      await expect(leaveRequestRow(managerWindow, reason)).toContainText('Step 2/2');
     });
 
-    test('TC_018 HR approves the leave request', async ({ loginAs }) => {
-      const hr = new LeaveRequestsPage(await loginAs('hr'));
+    test('TC_024 HR approves the leave request', async ({ loginAs }) => {
+      const hrWindow = await loginAs('hr');
 
-      await hr.open();
-      await hr.showPendingFor(employeeName);
-      await hr.approve(reason);
+      await openLeaveRequestsPage(hrWindow);
+      await showPendingFor(hrWindow, employeeName);
+      await approveLeave(hrWindow, reason);
     });
 
-    test('TC_019 Employee sees the leave as Approved', async ({ loginAs }) => {
-      const employee = new MyLeavesPage(await loginAs('employee'));
+    test('TC_025 Employee sees the leave as Approved', async ({ loginAs }) => {
+      const employeeWindow = await loginAs('employee');
 
-      await employee.open();
-      await expect(employee.row(reason)).toContainText('Approved');
+      await openMyLeavesPage(employeeWindow);
+      await expect(myLeaveRow(employeeWindow, reason)).toContainText('Approved');
     });
   });
 }

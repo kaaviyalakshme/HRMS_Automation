@@ -1,22 +1,26 @@
 import { CtcAssignmentData } from '@pages/employees/employee/EmployeeDetailsPage';
 import { CtcTemplateData } from '@pages/compensation/CtcTemplatesPage';
 import { SalaryComponentData } from '@pages/compensation/SalaryComponentsPage';
+import { SalaryRevisionData } from '@pages/compensation/SalaryRevisionsPage';
+import { BonusPlanData } from '@pages/compensation/BonusPage';
+import { FlexiPlanData } from '@pages/compensation/FlexiBenefitsPage';
+import { uniqueSuffix } from '@utils/helpers';
 
 export const salaryComponent: SalaryComponentData = {
   name: 'House Rent',
   code: 'HR_001',
   componentType: 'De',
   sortOrder: '23',
-  options: {
-    Taxable: false,
-    'Part of CTC': true,
-    'Part of Gross': false,
-    'Pro-rata (LOP)': false,
-    'EPF Applicable': true,
-    'ESI Applicable': true,
-    'PT Applicable': true,
-    'Is Statutory': true,
-  },
+  options: [
+    { label: 'Taxable', checked: false },
+    { label: 'Part of CTC', checked: true },
+    { label: 'Part of Gross', checked: false },
+    { label: 'Pro-rata (LOP)', checked: false },
+    { label: 'EPF Applicable', checked: true },
+    { label: 'ESI Applicable', checked: true },
+    { label: 'PT Applicable', checked: true },
+    { label: 'Is Statutory', checked: true },
+  ],
 };
 
 export const ctcTemplate: CtcTemplateData = {
@@ -46,4 +50,38 @@ export const ctcAssignment: CtcAssignmentData = {
   template: 'General CTC Template',
   effectiveFrom: '2026-11-17',
   reason: 'In',
+};
+
+const thisYear = new Date().getFullYear();
+const financialYear = thisYear + '-' + (thisYear + 1); // e.g. "2026-2027"
+const id = uniqueSuffix(); // unique names per run
+
+/** Salary revision created in TC_036. The new CTC must be higher than the employee's current CTC. */
+export const salaryRevision: SalaryRevisionData = {
+  employee: 'Kishore K',
+  revisionType: 'Annual Increment',
+  effectiveDate: thisYear + 1 + '-04-01', // after Kishore's joining date (2027-01-01)
+  newCtc: '660000', // a 10% raise on the current 6,00,000
+  reason: 'Annual increment cycle',
+};
+
+/** Bonus plan created in TC_037. */
+export const bonusPlan: BonusPlanData = {
+  name: 'Automation Festival Bonus ' + id,
+  displayInPayslip: 'Festival Bonus',
+  bonusType: 'Festival',
+  calculationMethod: 'Fixed Amount',
+  amount: '10000',
+  financialYear: financialYear,
+  eligibilityMinDays: '90',
+};
+
+/** Flexi benefit plan created in TC_038. */
+export const flexiPlan: FlexiPlanData = {
+  name: 'Automation Flexi Plan ' + id,
+  financialYear: financialYear,
+  annualPoolAmount: '120000',
+  effectiveFrom: thisYear + 1 + '-01-01',
+  effectiveTo: thisYear + 1 + '-12-31',
+  description: 'Created by automation',
 };

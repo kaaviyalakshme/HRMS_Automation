@@ -1,14 +1,5 @@
-import { BasePage } from '../BasePage';
-
-export type SalaryComponentOption =
-  | 'Taxable'
-  | 'Part of CTC'
-  | 'Part of Gross'
-  | 'Pro-rata (LOP)'
-  | 'EPF Applicable'
-  | 'ESI Applicable'
-  | 'PT Applicable'
-  | 'Is Statutory';
+import { Page } from '@playwright/test';
+import { chooseByTyping, expectHeading, input, openMenu } from '../common';
 
 export type SalaryComponentData = {
   name: string;
@@ -16,32 +7,32 @@ export type SalaryComponentData = {
   /** Start of the Component Type option, e.g. "De" for Deduction. */
   componentType: string;
   sortOrder: string;
-  /** true = ticked, false = unticked. Applied in this order. */
-  options: Partial<Record<SalaryComponentOption, boolean>>;
+  /** Each checkbox to tick (checked: true) or untick (checked: false), in this order. */
+  options: { label: string; checked: boolean }[];
 };
 
-/** Compensation → Salary Components */
-export class SalaryComponentsPage extends BasePage {
-  async openFromMenu() {
-    await this.openMenu('Compensation', 'Salary Components');
-    await this.expectHeading('Salary Components');
+// Compensation → Salary Components
+
+export async function openSalaryComponentsPage(page: Page) {
+  await openMenu(page, 'Compensation', 'Salary Components');
+  await expectHeading(page, 'Salary Components');
+}
+
+export async function addSalaryComponent(page: Page, component: SalaryComponentData) {
+  await page.getByRole('button', { name: 'Add Component' }).click();
+  await input(page, 'name-*').fill(component.name);
+  await input(page, 'code-*').fill(component.code);
+  await chooseByTyping(
+    page,
+    page.getByRole('dialog').locator('select').first(),
+    component.componentType,
+  );
+  await input(page, 'sort-order').fill(component.sortOrder);
+
+  // Tick or untick each option, in the order given in the test data.
+  for (const option of component.options) {
+    await page.getByRole('checkbox', { name: option.label }).setChecked(option.checked);
   }
 
-  async add(component: SalaryComponentData) {
-    await this.page.getByRole('button', { name: 'Add Component' }).click();
-    await this.input('name-*').fill(component.name);
-    await this.input('code-*').fill(component.code);
-    await this.chooseByTyping(
-      this.page.getByRole('dialog').locator('select').first(),
-      component.componentType,
-    );
-    await this.input('sort-order').fill(component.sortOrder);
-
-    // Tick or untick each option, in the order given in the test data.
-    for (const [label, checked] of Object.entries(component.options)) {
-      await this.page.getByRole('checkbox', { name: label }).setChecked(checked);
-    }
-
-    await this.page.getByRole('button', { name: 'Create Component' }).click();
-  }
+  await page.getByRole('button', { name: 'Create Component' }).click();
 }

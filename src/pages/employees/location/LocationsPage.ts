@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../../BasePage';
+import { Page, expect } from '@playwright/test';
+import { chooseByTyping, expectHeading, input, openMenu, select } from '../../common';
 
 export type LocationData = {
   name: string;
@@ -19,37 +19,34 @@ export type LocationData = {
   isHeadquarters: boolean;
 };
 
-/** Employees → Locations */
-export class LocationsPage extends BasePage {
-  readonly createButton = this.page.getByRole('button', { name: 'Create Location' });
+// Employees → Locations
 
-  async openFromMenu() {
-    await this.openMenu('Employees', 'Locations');
-    await this.expectHeading('Locations');
-  }
+export async function openLocationsPage(page: Page) {
+  await openMenu(page, 'Employees', 'Locations');
+  await expectHeading(page, 'Locations');
+}
 
-  async add(location: LocationData) {
-    await this.page.getByRole('button', { name: 'Add Location' }).click();
-    await this.input('location-name-*').fill(location.name);
-    await this.input('location-code-*').fill(location.code);
-    await this.input('address-line-1').fill(location.addressLine1);
-    await this.input('city-*').fill(location.city);
-    await this.chooseByTyping(this.select('state-code-(pt/lwf)-*'), location.state);
-    await this.input('pincode').fill(location.pincode);
-    await this.input('country').fill(location.country);
-    await this.chooseByTyping(this.select('location-type'), location.locationType);
-    await this.input('timezone').fill(location.timezone);
-    await this.input('geo-fence-radius-(m)').fill(location.geoFenceRadius);
-    await this.input('default-shift-start').fill(location.shiftStart);
-    await this.input('default-shift-end').fill(location.shiftEnd);
-    if (location.isHeadquarters) {
-      await this.page.getByRole('checkbox', { name: 'Is Headquarters' }).check();
-    }
-    await this.createButton.click();
+export async function addLocation(page: Page, location: LocationData) {
+  await page.getByRole('button', { name: 'Add Location' }).click();
+  await input(page, 'location-name-*').fill(location.name);
+  await input(page, 'location-code-*').fill(location.code);
+  await input(page, 'address-line-1').fill(location.addressLine1);
+  await input(page, 'city-*').fill(location.city);
+  await chooseByTyping(page, select(page, 'state-code-(pt/lwf)-*'), location.state);
+  await input(page, 'pincode').fill(location.pincode);
+  await input(page, 'country').fill(location.country);
+  await chooseByTyping(page, select(page, 'location-type'), location.locationType);
+  await input(page, 'timezone').fill(location.timezone);
+  await input(page, 'geo-fence-radius-(m)').fill(location.geoFenceRadius);
+  await input(page, 'default-shift-start').fill(location.shiftStart);
+  await input(page, 'default-shift-end').fill(location.shiftEnd);
+  if (location.isHeadquarters) {
+    await page.getByRole('checkbox', { name: 'Is Headquarters' }).check();
   }
+  await page.getByRole('button', { name: 'Create Location' }).click();
+}
 
-  /** The form closes only when the location was saved. */
-  async expectSaved() {
-    await expect(this.createButton).toBeHidden();
-  }
+/** The form closes only when the location was saved. */
+export async function expectLocationSaved(page: Page) {
+  await expect(page.getByRole('button', { name: 'Create Location' })).toBeHidden();
 }

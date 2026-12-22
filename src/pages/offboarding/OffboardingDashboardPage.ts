@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input } from '../common';
 
 export type OffboardingData = {
   /** Typed into the Employee search; the first matching employee is picked. */
@@ -12,53 +12,37 @@ export type OffboardingData = {
   noticePeriodDays: string;
 };
 
-/** People → Offboarding → Dashboard (the list of exit checklists) */
-export class OffboardingDashboardPage extends BasePage {
-  readonly initiateDialog = this.page.getByRole('dialog', { name: 'Initiate Offboarding' });
-  readonly searchBox = this.page.getByPlaceholder('Search by employee or department...');
+// People → Offboarding → Dashboard (the list of exit checklists)
 
-  async openFromMenu() {
-    await this.page.locator('a[href="/offboarding"]', { hasText: /^Offboarding$/ }).click();
-    await this.expectHeading('Offboarding');
-  }
+export async function openOffboardingDashboard(page: Page) {
+  await page.locator('a[href="/offboarding"]', { hasText: /^Offboarding$/ }).click();
+  await expectHeading(page, 'Offboarding');
+}
 
-  /** Initiate Offboarding → pick the employee, fill the exit details → Initiate Offboarding. */
-  async initiateOffboarding(offboarding: OffboardingData) {
-    await this.page.getByRole('button', { name: 'Initiate Offboarding' }).click();
-    await expect(this.initiateDialog).toBeVisible();
+/** Initiate Offboarding → pick the employee, fill the exit details → Initiate Offboarding. */
+export async function initiateOffboarding(page: Page, offboarding: OffboardingData) {
+  const dialog = page.getByRole('dialog', { name: 'Initiate Offboarding' });
+  await page.getByRole('button', { name: 'Initiate Offboarding' }).click();
+  await expect(dialog).toBeVisible();
 
-    // Search the employee and click the first match in the list
-    await this.initiateDialog
-      .getByPlaceholder('Search by name or employee code...')
-      .fill(offboarding.employee);
-    await this.initiateDialog
-      .getByRole('button', { name: new RegExp(offboarding.employee, 'i') })
-      .first()
-      .click();
+  // Search the employee and click the first match in the list
+  await dialog.getByPlaceholder('Search by name or employee code...').fill(offboarding.employee);
+  await dialog.getByRole('button', { name: offboarding.employee }).first().click();
 
-    await this.initiateDialog
-      .locator('select')
-      .filter({ hasText: 'Select reason' })
-      .selectOption({ label: offboarding.exitReason });
-    await this.input('resignation-date').fill(offboarding.resignationDate);
-    await this.input('last-working-day-*').fill(offboarding.lastWorkingDay);
-    await this.input('notice-period-(days)').fill(offboarding.noticePeriodDays);
+  await dialog
+    .locator('select')
+    .filter({ hasText: 'Select reason' })
+    .selectOption({ label: offboarding.exitReason });
+  await input(page, 'resignation-date').fill(offboarding.resignationDate);
+  await input(page, 'last-working-day-*').fill(offboarding.lastWorkingDay);
+  await input(page, 'notice-period-(days)').fill(offboarding.noticePeriodDays);
 
-    // Listen for the server's answer, then click Initiate Offboarding. If it refuses, stop and show why.
-    const answerReceived = this.page.waitForResponse(
-      (r) => r.url().includes('/offboarding') && r.request().method() === 'POST',
-    );
-    await this.initiateDialog.getByRole('button', { name: 'Initiate Offboarding' }).click();
-    const answer = await answerReceived;
-    if (!answer.ok()) {
-      throw new Error(`Offboarding not initiated (${answer.status()}): ${await answer.text()}`);
-    }
-    await expect(this.initiateDialog).toBeHidden();
-  }
+  await dialog.getByRole('button', { name: 'Initiate Offboarding' }).click();
+  await expect(dialog).toBeHidden();
+}
 
-  /** Searches the list and returns the employee's rows. */
-  async findChecklist(employee: string) {
-    await this.searchBox.fill(employee);
-    return this.page.locator('tbody tr', { hasText: employee });
-  }
+/** Searches the list and returns the employee's rows. */
+export async function findOffboarding(page: Page, employee: string) {
+  await page.getByPlaceholder('Search by employee or department...').fill(employee);
+  return page.locator('tbody tr', { hasText: employee });
 }

@@ -1,19 +1,25 @@
 import { test } from '@fixtures/test';
+import { openDashboard } from '@pages/dashboard/DashboardPage';
+import {
+  openPayrollRunsPage,
+  hasDraftRun,
+  createPayrollRun,
+  expectPayrollRunCreated,
+} from '@pages/payroll/PayrollRunsPage';
 import { payrollRun } from '@data/payroll/payroll';
 
 export function createPayrollRunTests() {
-  test('TC_023 Create payroll run', async ({ dashboardPage, payrollRunsPage }) => {
-    await dashboardPage.open();
-    await payrollRunsPage.openFromMenu();
-    const period = `${payrollRun.month} ${payrollRun.year}`; // e.g. "January 2027"
+  test('TC_030 Create payroll run', async ({ page }) => {
+    await openDashboard(page);
+    await openPayrollRunsPage(page);
+    const period = payrollRun.month + ' ' + payrollRun.year; // e.g. "January 2027"
 
     // The app allows only one open Draft per month. If an earlier run left one, use that instead.
-    if (await payrollRunsPage.hasDraftRun(period)) {
+    if (await hasDraftRun(page, period)) {
       return;
     }
 
-    await payrollRunsPage.createRun(payrollRun);
-    // The pop-up closed and the run is listed
-    await payrollRunsPage.expectRunCreated(period);
+    await createPayrollRun(page, payrollRun);
+    await expectPayrollRunCreated(page, period);
   });
 }

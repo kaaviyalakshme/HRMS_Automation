@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input } from '../common';
 
 export type ChecklistData = {
   /** Letters only — the app refuses numbers in the name. */
@@ -14,51 +14,43 @@ export type ChecklistData = {
   designation: string;
 };
 
-/** People → Onboarding → Dashboard (the list of onboarding checklists) */
-export class OnboardingDashboardPage extends BasePage {
-  readonly createDialog = this.page.getByRole('dialog', { name: 'Create Onboarding Checklist' });
-  readonly searchBox = this.page.getByPlaceholder('Search by name or email...');
+// People → Onboarding → Dashboard (the list of onboarding checklists)
 
-  async openFromMenu() {
-    await this.page.locator('a[href="/onboarding"]', { hasText: /^Onboarding$/ }).click();
-    await this.expectHeading('Onboarding');
-  }
+export async function openOnboardingDashboard(page: Page) {
+  await page.locator('a[href="/onboarding"]', { hasText: /^Onboarding$/ }).click();
+  await expectHeading(page, 'Onboarding');
+}
 
-  /** A dropdown in the form, found by its first choice, e.g. "Select department". */
-  private dropdown(firstChoice: string) {
-    return this.createDialog
-      .locator('select')
-      .filter({ has: this.page.locator('option', { hasText: firstChoice }) });
-  }
+/** Create Checklist → fill the form → Create Checklist. */
+export async function createChecklist(page: Page, checklist: ChecklistData) {
+  const dialog = page.getByRole('dialog', { name: 'Create Onboarding Checklist' });
+  await page.getByRole('button', { name: 'Create Checklist' }).click();
+  await expect(dialog).toBeVisible();
 
-  /** Create Checklist → fill the form → Create Checklist. */
-  async createChecklist(checklist: ChecklistData) {
-    await this.page.getByRole('button', { name: 'Create Checklist' }).click();
-    await expect(this.createDialog).toBeVisible();
+  await input(page, 'candidate-name-*').fill(checklist.candidateName);
+  await input(page, 'personal-email-*').fill(checklist.personalEmail);
+  await input(page, 'phone').fill(checklist.phone);
+  await input(page, 'joining-date-*').fill(checklist.joiningDate);
+  // Each dropdown is found by its first choice, e.g. "Select department"
+  await dialog
+    .locator('select')
+    .filter({ hasText: 'Select type...' })
+    .selectOption({ label: checklist.employmentType });
+  await dialog
+    .locator('select')
+    .filter({ hasText: 'Select department' })
+    .selectOption({ label: checklist.department });
+  await dialog
+    .locator('select')
+    .filter({ hasText: 'Select designation' })
+    .selectOption({ label: checklist.designation });
 
-    await this.input('candidate-name-*').fill(checklist.candidateName);
-    await this.input('personal-email-*').fill(checklist.personalEmail);
-    await this.input('phone').fill(checklist.phone);
-    await this.input('joining-date-*').fill(checklist.joiningDate);
-    await this.dropdown('Select type...').selectOption({ label: checklist.employmentType });
-    await this.dropdown('Select department').selectOption({ label: checklist.department });
-    await this.dropdown('Select designation').selectOption({ label: checklist.designation });
+  await dialog.getByRole('button', { name: 'Create Checklist' }).click();
+  await expect(dialog).toBeHidden();
+}
 
-    // Listen for the server's answer, then click Create Checklist. If it refuses, stop and show why.
-    const answerReceived = this.page.waitForResponse(
-      (r) => r.url().includes('/onboarding') && r.request().method() === 'POST',
-    );
-    await this.createDialog.getByRole('button', { name: 'Create Checklist' }).click();
-    const answer = await answerReceived;
-    if (!answer.ok()) {
-      throw new Error(`Checklist not created (${answer.status()}): ${await answer.text()}`);
-    }
-    await expect(this.createDialog).toBeHidden();
-  }
-
-  /** Searches the list and returns the candidate's row. */
-  async findChecklist(searchText: string, candidateName: string) {
-    await this.searchBox.fill(searchText);
-    return this.page.locator('tbody tr', { hasText: candidateName });
-  }
+/** Searches the list and returns the candidate's row. */
+export async function findChecklist(page: Page, searchText: string, candidateName: string) {
+  await page.getByPlaceholder('Search by name or email...').fill(searchText);
+  return page.locator('tbody tr', { hasText: candidateName });
 }

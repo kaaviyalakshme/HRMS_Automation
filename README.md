@@ -6,14 +6,15 @@ Playwright + TypeScript UI tests for the HRMS app, using the **Page Object Model
 
 ```
 src/
-  pages/            One class per screen, in a folder per module: <module>/<Screen>Page.ts (BasePage = shared helpers)
-  fixtures/test.ts  Gives every test its page objects, plus loginAs() for the leave flow
+  pages/            One file per screen, in a folder per module: plain functions such as
+                    openLocationsPage(page), addLocation(page, data) (common.ts = shared helpers)
+  fixtures/test.ts  Playwright's test, plus loginAs() for the leave flow
   utils/helpers.ts  Small helpers (unique names, random numbers, dates)
 test-data/          The values the tests type in: <module>/<module>.ts, same module folders as tests/
 tests/
   setup/            Logs in once as admin and saves the session
   test.list.ts      RUN ORDER: lists the modules in the app's menu order (the file Playwright runs)
-  login/  employees/  holidays/  onboarding/  offboarding/  assets/  leave/  attendance/  payroll/  compensation/
+  login/  employees/  holidays/  onboarding/  offboarding/  assets/  letters/  policies/  leave/  attendance/  payroll/  compensation/
 ```
 
 ## Naming
@@ -22,7 +23,7 @@ tests/
 |---|---|---|
 | Module folder (same name in `tests/`, `src/pages/`, `test-data/`) | lowercase, the app's menu name | `onboarding/` |
 | Test file | kebab-case `<action>-<thing>.spec.ts` | `tests/onboarding/onboarding-template.spec.ts` |
-| Page class | PascalCase `<Screen>Page.ts` | `src/pages/onboarding/OnboardingTemplatesPage.ts` |
+| Page file | `<Screen>Page.ts`, exporting functions | `src/pages/onboarding/OnboardingTemplatesPage.ts` |
 | Test data | `<module>/<module>.ts` | `test-data/onboarding/onboarding.ts` |
 | Test title | `TC_0NN <What it does>` | `TC_012 Create onboarding template` |
 
@@ -36,10 +37,12 @@ tests/
 | Onboarding | TC_011 create onboarding checklist · TC_012 create onboarding template |
 | Offboarding | TC_013 initiate offboarding · TC_014 create offboarding template |
 | Assets | TC_015 add asset |
-| Leave | TC_016 employee requests → TC_017 manager approves → TC_018 HR approves → TC_019 employee sees Approved |
-| Attendance | TC_020 add shift · TC_021 assign shift |
-| Payroll | TC_022 pay group · TC_023 payroll run · TC_024 process run · TC_025 release payslips |
-| Compensation | TC_026 salary component · TC_027 CTC template · TC_028 assign CTC |
+| Letters | TC_016 create offer letter template → TC_017 generate the letter + check it in History |
+| Policies | TC_018 create policy |
+| Leave | TC_019 add leave type · TC_020 create leave policy · TC_021 view an employee's leave balance · TC_022 employee requests → TC_023 manager approves → TC_024 HR approves → TC_025 employee sees Approved |
+| Attendance | TC_026 add shift · TC_027 assign shift · TC_028 regularize attendance |
+| Payroll | TC_029 pay group · TC_030 payroll run · TC_031 process run · TC_032 release payslips |
+| Compensation | TC_033 salary component · TC_034 CTC template · TC_035 assign CTC · TC_036 salary revision · TC_037 bonus plan · TC_038 flexi benefit plan |
 
 Logins: every test uses the admin login from `.env.qa`, except the leave flow, which uses the
 employee, manager and HR logins in `test-data/leave/leave.ts`.
@@ -52,7 +55,7 @@ npx playwright install
 
 npm test                     # everything, one at a time
 npm run test:headed          # with the browser visible
-npm run test:employees       # one module (login, employees, holidays, onboarding, offboarding, assets, leave, attendance, payroll, compensation)
+npm run test:employees       # one module (login, employees, holidays, onboarding, offboarding, assets, letters, policies, leave, attendance, payroll, compensation)
 npm run test:tc TC_010       # one test case
 npm run report               # open the last report
 ```
@@ -61,6 +64,6 @@ Add `-- --headed` to any command to watch it, e.g. `npm run test:leave -- --head
 
 ## Adding a test
 
-1. Put the screen's locators and actions in a page class under `src/pages/` (extend `BasePage`) and add it to `src/fixtures/test.ts`.
+1. Write the screen's steps as functions in `src/pages/<module>/<Screen>Page.ts`, e.g. `export async function addAsset(page: Page, asset: AssetData) { ... }`.
 2. Put the values in `test-data/<module>/<module>.ts`.
-3. Write the test in `tests/<module>/<action>-<thing>.spec.ts` as `export function xxxTests() { test('TC_0NN ...', ...) }`, and call it in `tests/test.list.ts`.
+3. Write the test in `tests/<module>/<action>-<thing>.spec.ts`: `export function xxxTests() { test('TC_0NN ...', async ({ page }) => { await addAsset(page, asset); }) }`, and call it in `tests/test.list.ts`.

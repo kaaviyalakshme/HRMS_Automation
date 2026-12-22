@@ -1,16 +1,22 @@
 import { test, expect } from '@fixtures/test';
+import { openDashboard } from '@pages/dashboard/DashboardPage';
+import {
+  openHolidayCalendarsPage,
+  addHolidayCalendar,
+  searchHolidayCalendar,
+  holidayCalendarRow,
+} from '@pages/holidays/HolidayCalendarsPage';
 import { holidayCalendar } from '@data/holidays/holidays';
 
 export function addHolidayCalendarTests() {
-  test('TC_009 Add holiday calendar', async ({ dashboardPage, holidayCalendarsPage }) => {
-    await dashboardPage.open();
-    await holidayCalendarsPage.openFromMenu();
-    await holidayCalendarsPage.addCalendar(holidayCalendar);
+  test('TC_009 Add holiday calendar', async ({ page }) => {
+    await openDashboard(page);
+    await openHolidayCalendarsPage(page);
+    await addHolidayCalendar(page, holidayCalendar);
 
-    // The new calendar is listed
-    await holidayCalendarsPage.yearFilter.selectOption({ label: 'All Years' });
-    await holidayCalendarsPage.searchBox.fill(holidayCalendar.name);
-    await expect(holidayCalendarsPage.calendarRow(holidayCalendar.name)).toContainText(
+    // The new calendar is listed with its year
+    await searchHolidayCalendar(page, holidayCalendar.name);
+    await expect(holidayCalendarRow(page, holidayCalendar.name)).toContainText(
       String(holidayCalendar.year),
     );
   });

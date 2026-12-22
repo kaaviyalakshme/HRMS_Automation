@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input } from '../common';
 
 export type TemplateTask = {
   title: string;
@@ -16,61 +16,51 @@ export type TemplateData = {
   tasks: TemplateTask[];
 };
 
-/** People → Onboarding → Templates */
-export class OnboardingTemplatesPage extends BasePage {
-  readonly createDialog = this.page.getByRole('dialog', { name: 'Create Template' });
-  readonly searchBox = this.page.getByPlaceholder('Search templates...');
+// People → Onboarding → Templates
 
-  async openFromMenu() {
-    await this.page.locator('a[href="/onboarding"]', { hasText: /^Onboarding$/ }).click();
-    await this.page.locator('a[href="/onboarding/templates"]').click();
-    await this.expectHeading('Onboarding Templates');
-  }
+export async function openOnboardingTemplatesPage(page: Page) {
+  await page.locator('a[href="/onboarding"]', { hasText: /^Onboarding$/ }).click();
+  await page.locator('a[href="/onboarding/templates"]').click();
+  await expectHeading(page, 'Onboarding Templates');
+}
 
-  /** Create Template → name, department, description, tasks → Create Template. */
-  async createTemplate(template: TemplateData) {
-    await this.page.getByRole('button', { name: 'Create Template' }).click();
-    await expect(this.createDialog).toBeVisible();
+/** Create Template → name, department, description, tasks → Create Template. */
+export async function createOnboardingTemplate(page: Page, template: TemplateData) {
+  const dialog = page.getByRole('dialog', { name: 'Create Template' });
+  await page.getByRole('button', { name: 'Create Template' }).click();
+  await expect(dialog).toBeVisible();
 
-    await this.input('template-name-*').fill(template.name);
-    await this.createDialog
+  await input(page, 'template-name-*').fill(template.name);
+  await dialog
+    .locator('select')
+    .filter({ hasText: 'All departments' })
+    .selectOption({ label: template.department });
+  await dialog.locator('input[id="description"]').fill(template.description);
+
+  // Each "Add Task" adds a row: title, Role, Category, Due (days).
+  for (let i = 0; i < template.tasks.length; i++) {
+    const task = template.tasks[i];
+    await dialog.getByRole('button', { name: 'Add Task' }).click();
+    await input(page, 'task-' + (i + 1) + '-*').fill(task.title);
+    await dialog
       .locator('select')
-      .filter({ hasText: 'All departments' })
-      .selectOption({ label: template.department });
-    await this.createDialog.locator('input[id="description"]').fill(template.description);
-
-    // Each "Add Task" adds a row: title, Role, Category, Due (days).
-    for (const [i, task] of template.tasks.entries()) {
-      await this.createDialog.getByRole('button', { name: 'Add Task' }).click();
-      await this.input(`task-${i + 1}-*`).fill(task.title);
-      await this.createDialog
-        .locator('select')
-        .filter({ hasText: 'Buddy' })
-        .nth(i)
-        .selectOption({ label: task.role });
-      await this.createDialog
-        .locator('select')
-        .filter({ hasText: 'Compliance' })
-        .nth(i)
-        .selectOption({ label: task.category });
-      await this.createDialog.locator('input[type="number"]').nth(i).fill(task.dueDays);
-    }
-
-    // Listen for the server's answer, then click Create Template. If it refuses, stop and show why.
-    const answerReceived = this.page.waitForResponse(
-      (r) => r.url().includes('template') && r.request().method() === 'POST',
-    );
-    await this.createDialog.getByRole('button', { name: 'Create Template' }).click();
-    const answer = await answerReceived;
-    if (!answer.ok()) {
-      throw new Error(`Template not created (${answer.status()}): ${await answer.text()}`);
-    }
-    await expect(this.createDialog).toBeHidden();
+      .filter({ hasText: 'Buddy' })
+      .nth(i)
+      .selectOption({ label: task.role });
+    await dialog
+      .locator('select')
+      .filter({ hasText: 'Compliance' })
+      .nth(i)
+      .selectOption({ label: task.category });
+    await dialog.locator('input[type="number"]').nth(i).fill(task.dueDays);
   }
 
-  /** Searches the list and returns the template's row. */
-  async findTemplate(name: string) {
-    await this.searchBox.fill(name);
-    return this.page.locator('tbody tr', { hasText: name });
-  }
+  await dialog.getByRole('button', { name: 'Create Template' }).click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Searches the list and returns the template's row. */
+export async function findOnboardingTemplate(page: Page, name: string) {
+  await page.getByPlaceholder('Search templates...').fill(name);
+  return page.locator('tbody tr', { hasText: name });
 }

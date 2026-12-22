@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input, openMenu } from '../../common';
 
 export type DesignationData = {
   name: string;
@@ -9,26 +9,24 @@ export type DesignationData = {
   description: string;
 };
 
-/** Employees → Designations */
-export class DesignationsPage extends BasePage {
-  readonly createButton = this.page.getByRole('button', { name: 'Create Designation' });
+// Employees → Designations
 
-  async openFromMenu() {
-    await this.openMenu('Employees', 'Designations');
-    await this.expectHeading('Designations');
-  }
+export async function openDesignationsPage(page: Page) {
+  await openMenu(page, 'Employees', 'Designations');
+  await expectHeading(page, 'Designations');
+}
 
-  async add(designation: DesignationData) {
-    await this.page.getByRole('button', { name: 'Add Designation' }).click();
-    await this.input('name-*').fill(designation.name);
-    await this.input('code-*').fill(designation.code);
-    await this.input('grade').fill(designation.grade);
-    await this.input('level').fill(designation.level);
-    await this.input('description').fill(designation.description);
-    await this.createButton.click();
-  }
+export async function addDesignation(page: Page, designation: DesignationData) {
+  await page.getByRole('button', { name: 'Add Designation' }).click();
+  await input(page, 'name-*').fill(designation.name);
+  await input(page, 'code-*').fill(designation.code);
+  await input(page, 'grade').fill(designation.grade);
+  await input(page, 'level').fill(designation.level);
+  await input(page, 'description').fill(designation.description);
+  await page.getByRole('button', { name: 'Create Designation' }).click();
+}
 
-  async expectSaved() {
-    await expect(this.createButton).toBeHidden();
-  }
+/** The form closes only when the designation was saved. */
+export async function expectDesignationSaved(page: Page) {
+  await expect(page.getByRole('button', { name: 'Create Designation' })).toBeHidden();
 }

@@ -1,11 +1,17 @@
 import { test } from '@fixtures/test';
+import { openDashboard } from '@pages/dashboard/DashboardPage';
+import {
+  openLocationsPage,
+  addLocation,
+  expectLocationSaved,
+} from '@pages/employees/location/LocationsPage';
 import { employeeSetup } from '@data/employees/employees';
 
 export function addLocationTests() {
-  test('TC_005 Add location', async ({ dashboardPage, locationsPage }) => {
-    await dashboardPage.open();
-    await locationsPage.openFromMenu();
-    await locationsPage.add(employeeSetup.location);
-    await locationsPage.expectSaved();
+  test('TC_005 Add location', async ({ page }) => {
+    await openDashboard(page);
+    await openLocationsPage(page);
+    await addLocation(page, employeeSetup.location);
+    await expectLocationSaved(page);
   });
 }

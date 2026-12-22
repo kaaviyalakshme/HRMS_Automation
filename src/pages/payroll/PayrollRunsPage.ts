@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, openMenu } from '../common';
 
 export type PayrollRunData = {
   month: string;
@@ -9,71 +9,64 @@ export type PayrollRunData = {
   payGroup: string;
 };
 
-/** Payroll → Runs (the list of payroll runs) */
-export class PayrollRunsPage extends BasePage {
-  readonly rows = this.page.locator('tbody tr');
+// Payroll → Runs (the list of payroll runs)
 
-  async open() {
-    await this.page.goto('/payroll/runs');
-  }
+/** Goes straight to the list of payroll runs. */
+export async function goToPayrollRuns(page: Page) {
+  await page.goto('/payroll/runs');
+}
 
-  async openFromMenu() {
-    await this.openMenu('Payroll', 'Runs');
-    await this.expectHeading('Payroll Runs');
-  }
+/** Opens the list of payroll runs from the left menu. */
+export async function openPayrollRunsPage(page: Page) {
+  await openMenu(page, 'Payroll', 'Runs');
+  await expectHeading(page, 'Payroll Runs');
+}
 
-  async createRun(run: PayrollRunData) {
-    await this.page.getByRole('button', { name: 'New Payroll Run' }).click();
-    await this.page.getByRole('combobox', { name: 'Month *' }).selectOption(run.month);
-    await this.page.getByRole('combobox', { name: 'Year *' }).selectOption(run.year);
-    await this.page.getByRole('combobox', { name: 'Run Type' }).selectOption(run.runType);
-    await this.page
-      .getByRole('combobox', { name: 'Attendance Source' })
-      .selectOption(run.attendanceSource);
-    await this.page.getByRole('combobox', { name: 'Pay Group' }).selectOption(run.payGroup);
+export async function createPayrollRun(page: Page, run: PayrollRunData) {
+  await page.getByRole('button', { name: 'New Payroll Run' }).click();
+  await page.getByRole('combobox', { name: 'Month *' }).selectOption(run.month);
+  await page.getByRole('combobox', { name: 'Year *' }).selectOption(run.year);
+  await page.getByRole('combobox', { name: 'Run Type' }).selectOption(run.runType);
+  await page
+    .getByRole('combobox', { name: 'Attendance Source' })
+    .selectOption(run.attendanceSource);
+  await page.getByRole('combobox', { name: 'Pay Group' }).selectOption(run.payGroup);
+  await page.getByRole('button', { name: 'Create Run' }).click();
+}
 
-    // Listen for the server's answer, then click Create Run. If it refuses, stop and show why.
-    const answerReceived = this.page.waitForResponse(
-      (r) => r.url().endsWith('/payroll-runs') && r.request().method() === 'POST',
-    );
-    await this.page.getByRole('button', { name: 'Create Run' }).click();
-    const answer = await answerReceived;
-    if (!answer.ok()) {
-      throw new Error(`Payroll run not created (${answer.status()}): ${await answer.text()}`);
-    }
-  }
+/** Is there already a regular Draft run for this period (e.g. "January 2027")? */
+export async function hasDraftRun(page: Page, period: string) {
+  const rows = page.locator('tbody tr');
+  await expect(rows.first()).toBeVisible();
+  const draftCell = page.getByRole('cell', { name: 'Draft', exact: true });
+  const draftRows = rows.filter({ hasText: period }).filter({ has: draftCell });
+  return (await draftRows.count()) > 0;
+}
 
-  /** Is there already a regular Draft run for this period (e.g. "January 2027")? */
-  async hasDraftRun(period: string) {
-    await expect(this.rows.first()).toBeVisible();
-    const draft = this.rows
-      .filter({ hasText: period })
-      .filter({ has: this.page.getByRole('cell', { name: 'Draft', exact: true }) });
-    return (await draft.count()) > 0;
-  }
+/** The New Payroll Run pop-up closed and a run for this period (e.g. "January 2027") is listed. */
+export async function expectPayrollRunCreated(page: Page, period: string) {
+  await expect(page.getByRole('dialog', { name: 'New Payroll Run' })).toBeHidden();
+  await expect(page.locator('tbody tr').filter({ hasText: period }).first()).toBeVisible();
+}
 
-  /** The New Payroll Run pop-up closed and a run for this period (e.g. "January 2027") is listed. */
-  async expectRunCreated(period: string) {
-    await expect(this.page.getByRole('dialog', { name: 'New Payroll Run' })).toBeHidden();
-    await expect(this.rows.filter({ hasText: new RegExp(period) }).first()).toBeVisible();
-  }
+/** Opens the newest regular run in Draft status and returns its ID, e.g. "PR-2027-01-001". */
+export async function openLatestRegularDraftRun(page: Page) {
+  const draftCell = page.getByRole('cell', { name: 'Draft', exact: true });
+  const regularCell = page.getByRole('cell', { name: 'regular', exact: true });
+  const draftRow = page
+    .locator('tbody tr')
+    .filter({ has: draftCell })
+    .filter({ has: regularCell })
+    .first();
+  await expect(
+    draftRow,
+    'No regular Draft payroll run found - run TC_030 (Create payroll run) first',
+  ).toBeVisible();
+  const runId = (await draftRow.locator('td').first().innerText()).trim();
+  await draftRow.locator('td').first().click();
+  return runId;
+}
 
-  /** Opens the newest regular run in Draft status and returns its ID, e.g. "PR-2027-01-001". */
-  async openLatestRegularDraft() {
-    const draftRow = this.rows
-      .filter({ has: this.page.getByRole('cell', { name: 'Draft', exact: true }) })
-      .filter({ has: this.page.getByRole('cell', { name: 'regular', exact: true }) })
-      .first();
-    await expect(
-      draftRow,
-      'No regular Draft payroll run found - run TC_023 (Create payroll run) first',
-    ).toBeVisible();
-    const runId = (await draftRow.locator('td').first().innerText()).trim();
-    await draftRow.locator('td').first().click();
-    return runId;
-  }
-
-  async openRun(runId: string) {
-    await this.page.getByText(runId, { exact: true }).first().click();
-  }
+export async function openPayrollRun(page: Page, runId: string) {
+  await page.getByText(runId, { exact: true }).first().click();
 }

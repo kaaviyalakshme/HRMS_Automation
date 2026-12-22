@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../../BasePage';
+import { Page, expect } from '@playwright/test';
+import { expectHeading, input, openMenu, select, selectOptionContaining } from '../../common';
 
 export type DepartmentData = {
   name: string;
@@ -8,27 +8,23 @@ export type DepartmentData = {
   description: string;
 };
 
-/** Employees → Departments */
-export class DepartmentsPage extends BasePage {
-  readonly createButton = this.page.getByRole('button', { name: 'Create Department' });
+// Employees → Departments
 
-  async openFromMenu() {
-    await this.openMenu('Employees', 'Departments');
-    await this.expectHeading('Departments');
-  }
+export async function openDepartmentsPage(page: Page) {
+  await openMenu(page, 'Employees', 'Departments');
+  await expectHeading(page, 'Departments');
+}
 
-  async add(department: DepartmentData) {
-    await this.page.getByRole('button', { name: 'Add Department' }).click();
-    await this.input('department-name-*').fill(department.name);
-    await this.input('department-code-*').fill(department.code);
+export async function addDepartment(page: Page, department: DepartmentData) {
+  await page.getByRole('button', { name: 'Add Department' }).click();
+  await input(page, 'department-name-*').fill(department.name);
+  await input(page, 'department-code-*').fill(department.code);
+  await selectOptionContaining(select(page, 'location'), department.location);
+  await input(page, 'description').fill(department.description);
+  await page.getByRole('button', { name: 'Create Department' }).click();
+}
 
-    await this.selectOptionContaining(this.select('location'), department.location);
-
-    await this.input('description').fill(department.description);
-    await this.createButton.click();
-  }
-
-  async expectSaved() {
-    await expect(this.createButton).toBeHidden();
-  }
+/** The form closes only when the department was saved. */
+export async function expectDepartmentSaved(page: Page) {
+  await expect(page.getByRole('button', { name: 'Create Department' })).toBeHidden();
 }

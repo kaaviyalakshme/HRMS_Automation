@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { BasePage } from '../../BasePage';
+import { Page, expect } from '@playwright/test';
+import { chooseByTyping, expectHeading } from '../../common';
 
 export type CtcAssignmentData = {
   employeeName: string;
@@ -12,35 +12,33 @@ export type CtcAssignmentData = {
   reason: string;
 };
 
-export type EmployeeTab = 'Salary' | 'Payslips';
+// One employee's profile page (opened from the employee list).
 
-/** One employee's profile page (opened from the employee list). */
-export class EmployeeDetailsPage extends BasePage {
-  async expectOpened(employeeName: string) {
-    await this.expectHeading(employeeName);
-  }
+export async function expectEmployeeOpened(page: Page, employeeName: string) {
+  await expectHeading(page, employeeName);
+}
 
-  async openTab(tab: EmployeeTab) {
-    await this.page.getByRole('button', { name: tab, exact: true }).click();
-  }
+/** Opens a tab of the profile, e.g. 'Salary' or 'Payslips'. */
+export async function openEmployeeTab(page: Page, tab: string) {
+  await page.getByRole('button', { name: tab, exact: true }).click();
+}
 
-  /** Salary tab: "Assign CTC" for a new employee, "Revise CTC" once a CTC already exists. */
-  async assignCtc(ctc: CtcAssignmentData) {
-    await this.page.getByRole('button', { name: /^(Assign|Revise) CTC$/ }).click();
-    await this.page.locator('input[type="number"]').fill(ctc.annualCtc);
-    await this.chooseByTyping(this.page.locator('select').first(), ctc.template);
-    await this.page.locator('input[type="date"]').fill(ctc.effectiveFrom);
-    await this.chooseByTyping(this.page.locator('select').last(), ctc.reason);
-    // Submit button: "Assign" for a first CTC, "Revise" when revising an existing one.
-    await this.page
-      .getByRole('dialog')
-      .getByRole('button', { name: /^(Assign|Revise)$/ })
-      .click();
-    await expect(this.page.getByRole('dialog')).toBeHidden();
-  }
+/** Salary tab: "Assign CTC" for a new employee, "Revise CTC" once a CTC already exists. */
+export async function assignCtc(page: Page, ctc: CtcAssignmentData) {
+  await page.getByRole('button', { name: /^(Assign|Revise) CTC$/ }).click();
+  await page.locator('input[type="number"]').fill(ctc.annualCtc);
+  await chooseByTyping(page, page.locator('select').first(), ctc.template);
+  await page.locator('input[type="date"]').fill(ctc.effectiveFrom);
+  await chooseByTyping(page, page.locator('select').last(), ctc.reason);
+  // Submit button: "Assign" for a first CTC, "Revise" when revising an existing one.
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^(Assign|Revise)$/ })
+    .click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
 
-  /** Payslips tab: the row for this pay period with this net pay. */
-  payslipRow(payPeriod: string, netPay: string) {
-    return this.page.locator('main tbody tr', { hasText: payPeriod }).filter({ hasText: netPay });
-  }
+/** Payslips tab: the row for this pay period with this net pay. */
+export function payslipRow(page: Page, payPeriod: string, netPay: string) {
+  return page.locator('main tbody tr', { hasText: payPeriod }).filter({ hasText: netPay });
 }
