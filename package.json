@@ -20,6 +20,7 @@
     "test:attendance": "playwright test --grep @attendance",
     "test:payroll": "playwright test --grep @payroll",
     "test:compensation": "playwright test --grep @compensation",
+    "test:statutory": "playwright test --grep @statutory",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

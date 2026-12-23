@@ -1,37 +1,39 @@
 import { test } from '@fixtures/test';
-import { validLoginTests } from './login/valid-login.spec';
-import { invalidLoginTests } from './login/invalid-login.spec';
-import { addLocationTests } from './employees/location/add-location.spec';
-import { addDesignationTests } from './employees/designation/add-designation.spec';
-import { addDepartmentTests } from './employees/department/add-department.spec';
-import { addEmployeeTests } from './employees/employee/add-employee.spec';
-import { addHolidayCalendarTests } from './holidays/add-holiday-calendar.spec';
-import { addHolidayTests } from './holidays/add-holiday.spec';
-import { onboardingDashboardTests } from './onboarding/onboarding-dashboard.spec';
-import { onboardingTemplateTests } from './onboarding/onboarding-template.spec';
-import { offboardingDashboardTests } from './offboarding/offboarding-dashboard.spec';
-import { offboardingTemplateTests } from './offboarding/offboarding-template.spec';
-import { addAssetTests } from './assets/add-asset.spec';
-import { letterTemplateTests } from './letters/letter-template.spec';
-import { generateLetterTests } from './letters/generate-letter.spec';
-import { createPolicyTests } from './policies/create-policy.spec';
-import { addLeaveTypeTests } from './leave/add-leave-type.spec';
-import { addLeavePolicyTests } from './leave/add-leave-policy.spec';
-import { viewLeaveBalanceTests } from './leave/view-leave-balance.spec';
-import { leaveApprovalTests } from './leave/leave-approval.spec';
-import { addShiftTests } from './attendance/add-shift.spec';
-import { assignShiftTests } from './attendance/assign-shift.spec';
-import { regularizeAttendanceTests } from './attendance/regularize-attendance.spec';
-import { createPayGroupTests } from './payroll/create-pay-group.spec';
-import { createPayrollRunTests } from './payroll/create-payroll-run.spec';
-import { processPayrollRunTests } from './payroll/process-payroll-run.spec';
-import { releasePayslipsTests } from './payroll/release-payslips.spec';
-import { addSalaryComponentTests } from './compensation/add-salary-component.spec';
-import { addCtcTemplateTests } from './compensation/add-ctc-template.spec';
-import { assignCtcTests } from './employees/employee/assign-ctc.spec';
-import { createSalaryRevisionTests } from './compensation/create-salary-revision.spec';
-import { createBonusPlanTests } from './compensation/create-bonus-plan.spec';
-import { createFlexiPlanTests } from './compensation/create-flexi-plan.spec';
+import { validLoginTests } from './login/validLogin.spec';
+import { invalidLoginTests } from './login/invalidLogin.spec';
+import { addLocationTests } from './employees/location/addLocation.spec';
+import { addDesignationTests } from './employees/designation/addDesignation.spec';
+import { addDepartmentTests } from './employees/department/addDepartment.spec';
+import { addEmployeeTests } from './employees/employee/addEmployee.spec';
+import { addHolidayCalendarTests } from './holidays/addHolidayCalendar.spec';
+import { addHolidayTests } from './holidays/addHoliday.spec';
+import { onboardingDashboardTests } from './onboarding/onboardingDashboard.spec';
+import { onboardingTemplateTests } from './onboarding/onboardingTemplate.spec';
+import { offboardingDashboardTests } from './offboarding/offboardingDashboard.spec';
+import { offboardingTemplateTests } from './offboarding/offboardingTemplate.spec';
+import { addAssetTests } from './assets/addAsset.spec';
+import { letterTemplateTests } from './letters/letterTemplate.spec';
+import { generateLetterTests } from './letters/generateLetter.spec';
+import { createPolicyTests } from './policies/createPolicy.spec';
+import { addLeaveTypeTests } from './leave/addLeaveType.spec';
+import { addLeavePolicyTests } from './leave/addLeavePolicy.spec';
+import { viewLeaveBalanceTests } from './leave/viewLeaveBalance.spec';
+import { leaveApprovalTests } from './leave/leaveApproval.spec';
+import { addShiftTests } from './attendance/addShift.spec';
+import { assignShiftTests } from './attendance/assignShift.spec';
+import { regularizeAttendanceTests } from './attendance/regularizeAttendance.spec';
+import { createPayGroupTests } from './payroll/createPayGroup.spec';
+import { createPayrollRunTests } from './payroll/createPayrollRun.spec';
+import { processPayrollRunTests } from './payroll/processPayrollRun.spec';
+import { releasePayslipsTests } from './payroll/releasePayslips.spec';
+import { addSalaryComponentTests } from './compensation/addSalaryComponent.spec';
+import { addCtcTemplateTests } from './compensation/addCtcTemplate.spec';
+import { assignCtcTests } from './employees/employee/assignCtc.spec';
+import { createSalaryRevisionTests } from './compensation/createSalaryRevision.spec';
+import { createBonusPlanTests } from './compensation/createBonusPlan.spec';
+import { createFlexiPlanTests } from './compensation/createFlexiPlan.spec';
+import { taxTests } from './statutory/tax.spec';
+import { statutoryFilingTests } from './statutory/statutory.spec';
 
 // RUN ORDER — the only file Playwright runs (besides setup). Tests run top to bottom, one at a time,
 // in the order of the app's menu. Each *.spec.ts file only defines its tests; it is run from here.
@@ -112,4 +114,9 @@ test.describe('Compensation', { tag: '@compensation' }, () => {
   createSalaryRevisionTests(); // TC_036 - builds on the CTC assigned in TC_035
   createBonusPlanTests(); // TC_037
   createFlexiPlanTests(); // TC_038
+});
+
+test.describe('Statutory', { tag: '@statutory' }, () => {
+  taxTests(); // TC_039 - TC_040
+  statutoryFilingTests(); // TC_041 - TC_044
 });

@@ -1,6 +1,6 @@
 import { test as setup } from '@fixtures/test';
-import { login } from '@pages/login/LoginPage';
-import { expectDashboardLoaded } from '@pages/dashboard/DashboardPage';
+import { login } from '@pages/login/loginPage';
+import { expectDashboardLoaded } from '@pages/dashboard/dashboardPage';
 
 const AUTH_FILE = 'playwright/.auth/admin.json';
 

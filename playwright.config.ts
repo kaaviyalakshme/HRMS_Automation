@@ -38,7 +38,7 @@ export default defineConfig({
     // Logs in once and saves the session to playwright/.auth/admin.json
     { name: 'setup', testMatch: /.*\.setup\.ts/ },
     // All tests run in ONE project, one at a time, in the order listed in tests/test.list.ts
-    // (the app's menu order: Login → Employees → Holidays → Onboarding → Offboarding → Assets → Letters → Policies → Leave → Attendance → Payroll → Compensation).
+    // (the app's menu order: Login → Employees → Holidays → Onboarding → Offboarding → Assets → Letters → Policies → Leave → Attendance → Payroll → Compensation → Statutory).
     // The leave test logs its three users in through loginAs(), so the saved admin session doesn't affect it.
     {
       name: 'chromium',

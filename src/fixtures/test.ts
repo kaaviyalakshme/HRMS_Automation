@@ -1,10 +1,12 @@
 import { test as baseTest, expect, Page } from '@playwright/test';
 import { USERS, UserName } from '@data/leave/leave';
-import { login } from '@pages/login/LoginPage';
-import { expectDashboardLoaded } from '@pages/dashboard/DashboardPage';
+import { login } from '@pages/login/loginPage';
+import { expectDashboardLoaded } from '@pages/dashboard/dashboardPage';
 import { skipTourWhenShown } from '@pages/common';
 
-// Playwright's normal "test", plus one extra tool for the leave approval flow:
+// Playwright's normal "test", with two additions:
+//  - every page closes the app's guided tour automatically when it pops up
+//  - one extra tool for the leave approval flow:
 //   const managerWindow = await loginAs('manager');
 // opens a new browser window and logs that person in.
 
@@ -13,6 +15,11 @@ type MyFixtures = {
 };
 
 export const test = baseTest.extend<MyFixtures>({
+  page: async ({ page }, use) => {
+    await skipTourWhenShown(page);
+    await use(page);
+  },
+
   loginAs: async ({ browser, baseURL }, use) => {
     const openWindows: Page[] = [];
 

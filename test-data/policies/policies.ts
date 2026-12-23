@@ -1,4 +1,4 @@
-import { PolicyData } from '@pages/policies/PoliciesPage';
+import { PolicyData } from '@pages/policies/policiesPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 export const policy: PolicyData = {

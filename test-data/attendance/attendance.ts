@@ -1,5 +1,5 @@
-import { ShiftAssignmentData, ShiftData } from '@pages/attendance/ShiftsPage';
-import { RegularizationData } from '@pages/attendance/RegularizationsPage';
+import { ShiftAssignmentData, ShiftData } from '@pages/attendance/shiftsPage';
+import { RegularizationData } from '@pages/attendance/regularizationsPage';
 
 export const shift: ShiftData = {
   name: 'Day Shift',

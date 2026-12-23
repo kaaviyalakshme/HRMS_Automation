@@ -1,4 +1,4 @@
-import { AssetData } from '@pages/assets/AssetsPage';
+import { AssetData } from '@pages/assets/assetsPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 const id = uniqueSuffix(); // unique per run

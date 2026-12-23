@@ -1,5 +1,5 @@
-import { ChecklistData } from '@pages/onboarding/OnboardingDashboardPage';
-import { TemplateData } from '@pages/onboarding/OnboardingTemplatesPage';
+import { ChecklistData } from '@pages/onboarding/onboardingDashboardPage';
+import { TemplateData } from '@pages/onboarding/onboardingTemplatesPage';
 import { randomLetters, randomNumber, uniqueSuffix } from '@utils/helpers';
 
 export const checklist: ChecklistData = {

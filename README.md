@@ -14,7 +14,7 @@ test-data/          The values the tests type in: <module>/<module>.ts, same mod
 tests/
   setup/            Logs in once as admin and saves the session
   test.list.ts      RUN ORDER: lists the modules in the app's menu order (the file Playwright runs)
-  login/  employees/  holidays/  onboarding/  offboarding/  assets/  letters/  policies/  leave/  attendance/  payroll/  compensation/
+  login/  employees/  holidays/  onboarding/  offboarding/  assets/  letters/  policies/  leave/  attendance/  payroll/  compensation/  statutory/
 ```
 
 ## Naming
@@ -22,8 +22,8 @@ tests/
 | What | Format | Example |
 |---|---|---|
 | Module folder (same name in `tests/`, `src/pages/`, `test-data/`) | lowercase, the app's menu name | `onboarding/` |
-| Test file | kebab-case `<action>-<thing>.spec.ts` | `tests/onboarding/onboarding-template.spec.ts` |
-| Page file | `<Screen>Page.ts`, exporting functions | `src/pages/onboarding/OnboardingTemplatesPage.ts` |
+| Test file | camelCase `<action><Thing>.spec.ts` (first word small, next words start with a capital) | `tests/onboarding/onboardingTemplate.spec.ts` |
+| Page file | camelCase `<screen>Page.ts`, exporting functions | `src/pages/onboarding/onboardingTemplatesPage.ts` |
 | Test data | `<module>/<module>.ts` | `test-data/onboarding/onboarding.ts` |
 | Test title | `TC_0NN <What it does>` | `TC_012 Create onboarding template` |
 
@@ -43,6 +43,7 @@ tests/
 | Attendance | TC_026 add shift · TC_027 assign shift · TC_028 regularize attendance |
 | Payroll | TC_029 pay group · TC_030 payroll run · TC_031 process run · TC_032 release payslips |
 | Compensation | TC_033 salary component · TC_034 CTC template · TC_035 assign CTC · TC_036 salary revision · TC_037 bonus plan · TC_038 flexi benefit plan |
+| Statutory | TC_039 tax declaration · TC_040 TDS projection · TC_041 TDS 24Q · TC_042 PT challan · TC_043 ESI return · TC_044 EPF ECR |
 
 Logins: every test uses the admin login from `.env.qa`, except the leave flow, which uses the
 employee, manager and HR logins in `test-data/leave/leave.ts`.
@@ -55,7 +56,7 @@ npx playwright install
 
 npm test                     # everything, one at a time
 npm run test:headed          # with the browser visible
-npm run test:employees       # one module (login, employees, holidays, onboarding, offboarding, assets, letters, policies, leave, attendance, payroll, compensation)
+npm run test:employees       # one module (login, employees, holidays, onboarding, offboarding, assets, letters, policies, leave, attendance, payroll, compensation, statutory)
 npm run test:tc TC_010       # one test case
 npm run report               # open the last report
 ```
@@ -64,6 +65,6 @@ Add `-- --headed` to any command to watch it, e.g. `npm run test:leave -- --head
 
 ## Adding a test
 
-1. Write the screen's steps as functions in `src/pages/<module>/<Screen>Page.ts`, e.g. `export async function addAsset(page: Page, asset: AssetData) { ... }`.
+1. Write the screen's steps as functions in `src/pages/<module>/<screen>Page.ts`, e.g. `export async function addAsset(page: Page, asset: AssetData) { ... }`.
 2. Put the values in `test-data/<module>/<module>.ts`.
-3. Write the test in `tests/<module>/<action>-<thing>.spec.ts`: `export function xxxTests() { test('TC_0NN ...', async ({ page }) => { await addAsset(page, asset); }) }`, and call it in `tests/test.list.ts`.
+3. Write the test in `tests/<module>/<action><Thing>.spec.ts`: `export function xxxTests() { test('TC_0NN ...', async ({ page }) => { await addAsset(page, asset); }) }`, and call it in `tests/test.list.ts`.

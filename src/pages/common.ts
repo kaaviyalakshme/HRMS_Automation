@@ -7,11 +7,27 @@ export async function expectHeading(page: Page, name: string, level = 1) {
   await expect(page.getByRole('heading', { level: level, name: name })).toBeVisible();
 }
 
-/** Clicks "Skip Tour" whenever the welcome tour pops up, at any time during the test. */
+/**
+ * Closes the app's guided tour whenever it pops up, at any time during the test.
+ * The tour sometimes shows only a dark overlay (no tooltip), which blocks clicks on the page.
+ */
 export async function skipTourWhenShown(page: Page) {
   const skipTourButton = page.getByRole('button', { name: 'Skip Tour' });
   await page.addLocatorHandler(skipTourButton, async () => {
     await skipTourButton.click();
+  });
+
+  const tourOverlay = page.locator('.react-joyride__overlay');
+  await page.addLocatorHandler(tourOverlay, async () => {
+    const tourCloseButton = page
+      .locator('button[data-action="skip"], button[data-action="close"]')
+      .first();
+    if (await tourCloseButton.isVisible()) {
+      await tourCloseButton.click();
+    } else {
+      // no tooltip shown: clicking the dark overlay closes the tour
+      await tourOverlay.click({ position: { x: 5, y: 5 } });
+    }
   });
 }
 

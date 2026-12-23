@@ -1,10 +1,10 @@
-import { LeaveTypeData } from '@pages/leave/LeaveTypesPage';
-import { LeavePolicyData } from '@pages/leave/LeavePoliciesPage';
+import { LeaveTypeData } from '@pages/leave/leaveTypesPage';
+import { LeavePolicyData } from '@pages/leave/leavePoliciesPage';
 import { randomNumber } from '@utils/helpers';
 
 // Passwords come from .env.qa, never from the code.
 
-// The three logins used ONLY by the leave approval flow (tests/leave/leave-approval.spec.ts):
+// The three logins used ONLY by the leave approval flow (tests/leave/leaveApproval.spec.ts):
 //   the employee requests leave, the manager approves first, HR approves second.
 // They all use LEAVE_USERS_PASSWORD from .env.qa.
 const leavePassword = process.env.LEAVE_USERS_PASSWORD || '';

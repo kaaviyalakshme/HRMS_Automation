@@ -1,5 +1,5 @@
-import { PayGroupData } from '@pages/payroll/PayGroupsPage';
-import { PayrollRunData } from '@pages/payroll/PayrollRunsPage';
+import { PayGroupData } from '@pages/payroll/payGroupsPage';
+import { PayrollRunData } from '@pages/payroll/payrollRunsPage';
 
 export const payGroup: PayGroupData = {
   name: 'Monthly Pay Group',

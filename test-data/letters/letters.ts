@@ -1,5 +1,5 @@
-import { LetterTemplateData } from '@pages/letters/LetterTemplatesPage';
-import { GenerateLetterData } from '@pages/letters/GenerateLetterPage';
+import { LetterTemplateData } from '@pages/letters/letterTemplatesPage';
+import { GenerateLetterData } from '@pages/letters/generateLetterPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 /** Offer letter template created in TC_016 (unique name per run). */

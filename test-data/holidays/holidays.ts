@@ -1,5 +1,5 @@
-import { HolidayCalendarData } from '@pages/holidays/HolidayCalendarsPage';
-import { HolidayData } from '@pages/holidays/HolidayCalendarDetailsPage';
+import { HolidayCalendarData } from '@pages/holidays/holidayCalendarsPage';
+import { HolidayData } from '@pages/holidays/holidayCalendarDetailsPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 // Next year's calendar, with a unique name so reruns don't hit "already exists".

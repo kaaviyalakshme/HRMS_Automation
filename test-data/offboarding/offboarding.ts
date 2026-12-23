@@ -1,5 +1,5 @@
-import { OffboardingData } from '@pages/offboarding/OffboardingDashboardPage';
-import { OffboardingTemplateData } from '@pages/offboarding/OffboardingTemplatesPage';
+import { OffboardingData } from '@pages/offboarding/offboardingDashboardPage';
+import { OffboardingTemplateData } from '@pages/offboarding/offboardingTemplatesPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 const nextYear = new Date().getFullYear() + 1;

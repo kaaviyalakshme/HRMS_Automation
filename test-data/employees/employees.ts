@@ -1,7 +1,7 @@
-import { DepartmentData } from '@pages/employees/department/DepartmentsPage';
-import { DesignationData } from '@pages/employees/designation/DesignationsPage';
-import { EmployeeData } from '@pages/employees/employee/EmployeesPage';
-import { LocationData } from '@pages/employees/location/LocationsPage';
+import { DepartmentData } from '@pages/employees/department/departmentsPage';
+import { DesignationData } from '@pages/employees/designation/designationsPage';
+import { EmployeeData } from '@pages/employees/employee/employeesPage';
+import { LocationData } from '@pages/employees/location/locationsPage';
 import { randomNumber, uniqueSuffix } from '@utils/helpers';
 
 /**

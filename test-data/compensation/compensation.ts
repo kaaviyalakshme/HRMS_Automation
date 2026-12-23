@@ -1,9 +1,9 @@
-import { CtcAssignmentData } from '@pages/employees/employee/EmployeeDetailsPage';
-import { CtcTemplateData } from '@pages/compensation/CtcTemplatesPage';
-import { SalaryComponentData } from '@pages/compensation/SalaryComponentsPage';
-import { SalaryRevisionData } from '@pages/compensation/SalaryRevisionsPage';
-import { BonusPlanData } from '@pages/compensation/BonusPage';
-import { FlexiPlanData } from '@pages/compensation/FlexiBenefitsPage';
+import { CtcAssignmentData } from '@pages/employees/employee/employeeDetailsPage';
+import { CtcTemplateData } from '@pages/compensation/ctcTemplatesPage';
+import { SalaryComponentData } from '@pages/compensation/salaryComponentsPage';
+import { SalaryRevisionData } from '@pages/compensation/salaryRevisionsPage';
+import { BonusPlanData } from '@pages/compensation/bonusPage';
+import { FlexiPlanData } from '@pages/compensation/flexiBenefitsPage';
 import { uniqueSuffix } from '@utils/helpers';
 
 export const salaryComponent: SalaryComponentData = {
