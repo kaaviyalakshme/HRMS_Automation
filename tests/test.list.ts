@@ -34,10 +34,18 @@ import { createBonusPlanTests } from './compensation/createBonusPlan.spec';
 import { createFlexiPlanTests } from './compensation/createFlexiPlan.spec';
 import { taxTests } from './statutory/tax.spec';
 import { statutoryFilingTests } from './statutory/statutory.spec';
+import { ptSlabTests } from './statutory/ptSlabs.spec';
+import { lwfRateTests } from './statutory/lwfRates.spec';
+import { taxSlabTests } from './statutory/taxSlabs.spec';
+import { epfEsiSlabTests } from './statutory/epfEsiSlabs.spec';
+import { form16Tests } from './statutory/form16.spec';
+import { laborRuleTests } from './statutory/laborRules.spec';
+import { reimbursementTypeTests } from './reimbursements/types.spec';
 
 // RUN ORDER — the only file Playwright runs (besides setup). Tests run top to bottom, one at a time,
 // in the order of the app's menu. Each *.spec.ts file only defines its tests; it is run from here.
 // To change the order, move a line. To run one module: npm run test:<module> (uses the @tag).
+// Smoke suite (@smoke): Employees, Payroll and Compensation — run with: npm run test:smoke
 
 test.describe('Login', { tag: '@login' }, () => {
   // These tests check the login form itself, so they start logged out.
@@ -46,7 +54,7 @@ test.describe('Login', { tag: '@login' }, () => {
   invalidLoginTests(); // TC_002 - TC_004
 });
 
-test.describe('Employees', { tag: '@employees' }, () => {
+test.describe('Employees', { tag: ['@employees', '@smoke'] }, () => {
   // Each step uses what the step before created, so if one fails the rest are skipped.
   test.describe.configure({ mode: 'serial' });
   addLocationTests(); // TC_005
@@ -100,14 +108,14 @@ test.describe('Attendance', { tag: '@attendance' }, () => {
   regularizeAttendanceTests(); // TC_028
 });
 
-test.describe('Payroll', { tag: '@payroll' }, () => {
+test.describe('Payroll', { tag: ['@payroll', '@smoke'] }, () => {
   createPayGroupTests(); // TC_029
   createPayrollRunTests(); // TC_030
   processPayrollRunTests(); // TC_031
   releasePayslipsTests(); // TC_032
 });
 
-test.describe('Compensation', { tag: '@compensation' }, () => {
+test.describe('Compensation', { tag: ['@compensation', '@smoke'] }, () => {
   addSalaryComponentTests(); // TC_033
   addCtcTemplateTests(); // TC_034
   assignCtcTests(); // TC_035
@@ -119,4 +127,14 @@ test.describe('Compensation', { tag: '@compensation' }, () => {
 test.describe('Statutory', { tag: '@statutory' }, () => {
   taxTests(); // TC_039 - TC_040
   statutoryFilingTests(); // TC_041 - TC_044
+  ptSlabTests(); // TC_045
+  lwfRateTests(); // TC_046
+  taxSlabTests(); // TC_047
+  epfEsiSlabTests(); // TC_048
+  form16Tests(); // TC_049
+  laborRuleTests(); // TC_050
+});
+
+test.describe('Reimbursements', { tag: '@reimbursements' }, () => {
+  reimbursementTypeTests(); // TC_051
 });

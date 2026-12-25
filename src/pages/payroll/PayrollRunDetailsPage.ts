@@ -45,6 +45,14 @@ export async function getPayPeriod(page: Page) {
 export async function signOffStep(page: Page, step: string) {
   await page.getByRole('button', { name: step }).click();
   await page.getByRole('button', { name: SIGN_OFF }).first().click();
+
+  // If the step still has open items (e.g. new joinees without a CTC), the app asks to confirm
+  // with "Acknowledge & Continue". It does not always appear, so this never fails.
+  try {
+    await page.getByRole('button', { name: 'Acknowledge & Continue' }).click({ timeout: 3000 });
+  } catch {
+    // No pending items - nothing to confirm.
+  }
 }
 
 /** Signs off all 6 steps, waiting for each tick before moving on. */

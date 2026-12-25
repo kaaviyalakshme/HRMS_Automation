@@ -31,6 +31,22 @@ export async function createPayrollRun(page: Page, run: PayrollRunData) {
     .getByRole('combobox', { name: 'Attendance Source' })
     .selectOption(run.attendanceSource);
   await page.getByRole('combobox', { name: 'Pay Group' }).selectOption(run.payGroup);
+
+  // If runs already exist for this month, the app asks which run this one replaces.
+  // "Replacement" is ticked by default; pick the first run in the "Run being replaced" list.
+  const runBeingReplaced = page.getByRole('combobox', { name: 'Run being replaced' });
+  try {
+    // the app checks for existing runs after the month/year is picked, so give it a moment
+    await runBeingReplaced.waitFor({ timeout: 3000 });
+    const firstRun = await runBeingReplaced
+      .locator('option:not([value=""])')
+      .first()
+      .getAttribute('value');
+    await runBeingReplaced.selectOption(firstRun || '');
+  } catch {
+    // No runs yet for this month - nothing to choose.
+  }
+
   await page.getByRole('button', { name: 'Create Run' }).click();
 }
 
